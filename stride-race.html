@@ -1,0 +1,1033 @@
+<!-- stride-race: a free dashboard template from https://getdashboardtemplates.com (MIT licensed). Live preview: https://getdashboardtemplates.com/d/stride-race -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stride · Harborline Marathon Race Ops</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#FAF7F2;
+  --ink:#1E1B18;
+  --line:#E2DBD0;
+  --muted:#8A8177;
+  --orange:#C94F2B;
+  --green:#2E7D5B;
+  --yellow:#E8B93B;
+  --asphalt:#3A3733;
+  --card:#FFFDF8;
+  --disp:"Anton",sans-serif;
+  --ui:"Barlow",sans-serif;
+  --mono:"JetBrains Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--page);color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.5}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+::selection{background:rgba(201,79,43,.18)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+svg text{font-family:var(--mono)}
+.kicker{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ============ header: identity strip ============ */
+.id-strip{display:flex;align-items:center;gap:22px;padding:14px 28px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap;background:var(--card)}
+.wordmark{display:flex;align-items:center;gap:12px}
+.lanes{display:flex;flex-direction:column;gap:3px}
+.lanes i{display:block;width:26px;height:4px;background:var(--orange)}
+.lanes i:nth-child(2){width:18px}
+.lanes i:nth-child(3){width:10px}
+.wordmark h1{font-family:var(--disp);font-size:24px;font-weight:400;letter-spacing:.22em;line-height:1}
+.race-id{border-left:2px solid var(--line);padding-left:18px}
+.race-id .rname{font-weight:700;font-size:14.5px;letter-spacing:.01em}
+.race-id .rsub{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.strip-right{margin-left:auto;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.gun-count{font-family:var(--mono);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);border:1.5px solid var(--orange);padding:5px 12px}
+.sync-stamp{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.sync-stamp b{color:var(--ink);font-weight:500}
+
+/* ============ header: corral nav ============ */
+.corral-nav{display:flex;gap:0;padding:14px 28px 0;background:var(--card);border-bottom:2px solid var(--ink);overflow-x:auto}
+.cseg{clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:#EFE8DC;padding:9px 30px 10px;margin-right:-4px;text-align:left;min-width:150px;flex:none;transition:background .15s}
+.cseg .c-no{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.18em;color:var(--muted)}
+.cseg .c-lab{display:block;font-weight:700;font-size:13px;letter-spacing:.05em;text-transform:uppercase;margin-top:1px}
+.cseg:hover{background:#E7DFD0}
+.cseg.act{background:var(--orange)}
+.cseg.act .c-no{color:rgba(255,251,244,.75)}
+.cseg.act .c-lab{color:#FFFBF4}
+
+/* ============ layout ============ */
+.wrap{max-width:1400px;margin:0 auto;padding:26px 28px 70px}
+.view{display:none}
+.view.on{display:block}
+.vhead{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:20px;flex-wrap:wrap}
+.vhead h2{font-family:var(--disp);font-weight:400;font-size:26px;letter-spacing:.06em;text-transform:uppercase}
+.vhead .vnote{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:right;max-width:460px}
+.vhead .vnote b{color:var(--ink);font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:18px;align-items:start}
+.maincol{display:flex;flex-direction:column;gap:18px;min-width:0}
+.rail{display:flex;flex-direction:column;gap:18px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:3px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:11px 16px;border-bottom:1px solid var(--line)}
+.card-h h3{font-size:12.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.card-h .h-note{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.card-b{padding:14px 16px}
+
+/* stamps */
+.stamp{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border:1px solid;border-radius:2px;white-space:nowrap}
+.stamp.ok{color:var(--green);border-color:var(--green)}
+.stamp.pend{color:#8A6A10;border-color:var(--yellow);background:rgba(232,185,59,.14)}
+.stamp.risk{color:var(--orange);border-color:var(--orange)}
+
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1.5px solid var(--line);font-weight:500}
+td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:baseline}
+tr:last-child td{border-bottom:none}
+td.num,th.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--ink)}
+th .arr{font-size:8px;margin-left:4px;color:var(--orange)}
+
+/* ============ view 1: race week ============ */
+.day-block{border-top:1.5px solid var(--line)}
+.day-block:first-child{border-top:none}
+.day-head{display:flex;align-items:baseline;gap:12px;padding:10px 16px 2px}
+.day-head .d-name{font-family:var(--disp);font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.day-head .d-count{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.task{display:grid;grid-template-columns:minmax(0,1fr) 150px 96px 118px;gap:14px;align-items:baseline;padding:8px 16px;border-top:1px dashed var(--line);font-size:12.5px}
+.task:first-of-type{border-top:none}
+.task .t-name{font-weight:500}
+.task .t-sub{display:block;font-family:var(--mono);font-size:10.5px;color:var(--muted);font-weight:400}
+.task .t-owner{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.act-btn{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ink);padding:4px 9px;border-radius:2px;transition:background .15s,color .15s;white-space:nowrap}
+.act-btn:hover{background:var(--ink);color:var(--page)}
+.act-btn:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+.act-btn:disabled:hover{background:none;color:var(--muted)}
+.wx-strip{display:grid;grid-template-columns:repeat(8,1fr);gap:0;border:1px solid var(--line);border-radius:2px;overflow:hidden}
+.wx-cell{padding:10px 8px;text-align:center;border-right:1px solid var(--line);background:var(--card)}
+.wx-cell:last-child{border-right:none}
+.wx-cell .w-t{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.wx-cell .w-temp{font-family:var(--mono);font-size:17px;font-weight:700;margin:3px 0 1px}
+.wx-cell .w-wind{font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.wx-cell.flag-g .w-temp{color:var(--green)}
+.wx-cell.flag-y{background:rgba(232,185,59,.14)}
+.wx-cell.flag-y .w-temp{color:#8A6A10}
+.decision{margin-top:12px;border-left:3px solid var(--orange);padding:8px 14px;font-size:12.5px;background:rgba(201,79,43,.05)}
+.decision b{font-family:var(--mono);font-size:11px;letter-spacing:.06em}
+.contact-li{list-style:none}
+.contact-li li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:12px}
+.contact-li li:first-child{border-top:none}
+.contact-li .who b{display:block;font-weight:600}
+.contact-li .who span{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.contact-li .ph{font-family:var(--mono);font-size:11px;white-space:nowrap;color:var(--muted)}
+
+/* ============ view 2: course ============ */
+.profile-card .card-b{padding:10px 8px 6px}
+#mileDetail{margin:2px 16px 12px;padding:9px 14px;border:1px dashed var(--line);border-radius:2px;font-family:var(--mono);font-size:11.5px;color:var(--muted);min-height:38px}
+#mileDetail b{color:var(--ink);font-weight:500}
+.seg-rect{cursor:crosshair}
+.seg-rect:focus-visible{outline:none;stroke:var(--orange);stroke-width:2}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:0 16px 12px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.closure-row{padding:10px 0;border-top:1px dashed var(--line)}
+.closure-row:first-child{border-top:none}
+.closure-row .cr-top{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:12.5px}
+.closure-row .cr-top .mono{color:var(--orange);font-size:11px;font-weight:700}
+.closure-row .cr-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px}
+
+/* ============ view 3: registration ============ */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);background:#EFE8DC;padding:6px 20px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;transition:background .15s}
+.chip:hover{background:#E7DFD0}
+.chip.act{background:var(--ink);color:var(--page)}
+.corral-bar{margin:16px 0}
+.corral-bar .cb-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.corral-bar .cb-name{font-family:var(--disp);font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.corral-bar .cb-num{font-family:var(--mono);font-size:12px}
+.corral-bar .cb-num b{font-weight:700}
+.corral-track{position:relative;height:34px;background:#EFE8DC;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.corral-fill{position:absolute;left:0;top:0;bottom:0}
+.corral-track .cb-pct{position:absolute;right:22px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:11px;font-weight:700;color:var(--muted)}
+.corral-bar .cb-note{font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:5px}
+.shirt-row{display:grid;grid-template-columns:44px 1fr 64px;gap:12px;align-items:center;padding:6px 0}
+.shirt-row .s-size{font-family:var(--mono);font-size:11px;font-weight:700}
+.shirt-row .s-track{height:14px;background:#EFE8DC}
+.shirt-row .s-fill{height:100%;background:var(--green)}
+.shirt-row .s-n{font-family:var(--mono);font-size:11px;text-align:right;color:var(--muted)}
+.ledger-li{list-style:none}
+.ledger-li li{padding:8px 0;border-top:1px dashed var(--line);font-size:12px}
+.ledger-li li:first-child{border-top:none}
+.ledger-li .l-top{display:flex;justify-content:space-between;gap:10px}
+.ledger-li .l-top b{font-weight:600}
+.ledger-li .l-fee{font-family:var(--mono);font-size:11px}
+.ledger-li .l-sub{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:1px}
+
+/* ============ view 4: timing ============ */
+.rule-li{list-style:none;counter-reset:rule}
+.rule-li li{counter-increment:rule;padding:8px 0 8px 34px;border-top:1px dashed var(--line);font-size:12.5px;position:relative}
+.rule-li li:first-child{border-top:none}
+.rule-li li::before{content:counter(rule,decimal-leading-zero);position:absolute;left:0;top:9px;font-family:var(--mono);font-size:10px;color:var(--orange);font-weight:700}
+.chipinv{display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid var(--line)}
+.chipinv .ci{padding:12px 16px;border-bottom:1px solid var(--line)}
+.chipinv .ci:nth-child(odd){border-right:1px solid var(--line)}
+.chipinv .ci:nth-last-child(-n+2){border-bottom:none}
+.chipinv .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.chipinv .v{font-family:var(--mono);font-size:19px;font-weight:700;margin-top:2px}
+.chipinv .c{font-size:11px;color:var(--muted)}
+.asphalt{background:var(--asphalt);color:#EFE9DE;border:1px solid var(--asphalt);border-radius:3px}
+.asphalt .card-h{border-bottom:1px solid #55504A}
+.asphalt .card-h h3{color:#EFE9DE}
+.asphalt .card-h .h-note{color:#A79E92}
+.asphalt table th{color:#A79E92;border-bottom-color:#55504A}
+.asphalt table td{border-bottom-color:#4A4540}
+.asphalt .rate-ok{color:#7FC9A4;font-weight:700}
+.asphalt .rate-warn{color:var(--yellow);font-weight:700}
+.asphalt .board-foot{padding:10px 16px;border-top:1px solid #55504A;font-family:var(--mono);font-size:10.5px;color:#A79E92}
+
+/* ============ view 5: volunteers ============ */
+.zone-row{padding:11px 0;border-top:1px dashed var(--line)}
+.zone-row:first-child{border-top:none}
+.zone-row .z-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.zone-row .z-name{font-weight:600;font-size:13px}
+.zone-row .z-n{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.zone-row .z-track{height:12px;background:#EFE8DC}
+.zone-row .z-fill{height:100%;background:var(--green)}
+.zone-row .z-fill.low{background:var(--yellow)}
+.shift{display:grid;grid-template-columns:minmax(0,1fr) 86px 110px;gap:12px;align-items:baseline;padding:7px 0 0;font-size:12px}
+.shift .sh-t{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.med-station{padding:12px 0;border-top:1.5px solid var(--line)}
+.med-station:first-child{border-top:none;padding-top:0}
+.med-station .m-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.med-station .m-name{font-weight:700;font-size:13px}
+.med-station .m-lead{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.supply{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:12px;font-family:var(--mono)}
+.supply .ok{color:var(--green)}
+.supply .short{color:var(--orange);font-weight:700}
+.radio-li{list-style:none}
+.radio-li li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;padding:8px 0;border-top:1px dashed var(--line);font-size:12px;align-items:baseline}
+.radio-li li:first-child{border-top:none}
+.radio-li .ch{font-family:var(--mono);font-weight:700;color:var(--orange);font-size:12px}
+.radio-li .hold{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:var(--asphalt);color:#EFE9DE;border-left:3px solid var(--orange);padding:11px 18px;font-family:var(--mono);font-size:12px;box-shadow:0 10px 30px rgba(30,27,24,.28);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;z-index:60;max-width:480px;border-radius:2px}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1100px){
+  .cols{grid-template-columns:1fr}
+  .wrap{padding:20px 18px 60px}
+  .id-strip{padding:12px 18px 10px;gap:14px}
+  .corral-nav{padding:12px 18px 0}
+  .cseg{min-width:128px;padding:8px 22px 9px}
+  .task{grid-template-columns:minmax(0,1fr) 110px}
+  .task .t-owner{grid-column:1}
+  .wx-strip{grid-template-columns:repeat(4,1fr)}
+  .wx-cell:nth-child(4n){border-right:none}
+  .wx-cell{border-bottom:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .vhead .vnote{text-align:left}
+  .strip-right{margin-left:0}
+  .chipinv{grid-template-columns:1fr}
+  .chipinv .ci:nth-child(odd){border-right:none}
+  .wx-strip{grid-template-columns:repeat(2,1fr)}
+  .shift{grid-template-columns:minmax(0,1fr) 100px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ header row 1: race identity strip ============ -->
+<header class="id-strip">
+  <div class="wordmark">
+    <span class="lanes" aria-hidden="true"><i></i><i></i><i></i></span>
+    <h1>STRIDE</h1>
+  </div>
+  <div class="race-id">
+    <div class="rname">Harborline Marathon, Half &amp; 10K</div>
+    <div class="rsub">Sunday 20 Sep 2026 · Port Alder, harbor course · 6,800 registered</div>
+  </div>
+  <div class="strip-right">
+    <span class="gun-count">6 days to gun</span>
+    <span class="sync-stamp">last sync <b>Mon 14 Sep, 06:42</b> · registration db + timing bench</span>
+  </div>
+</header>
+
+<!-- ============ header row 2: corral-signage nav ============ -->
+<nav class="corral-nav" aria-label="Console views">
+  <button class="cseg act" data-v="week"><span class="c-no">CORRAL 01</span><span class="c-lab">Race Week</span></button>
+  <button class="cseg" data-v="course"><span class="c-no">CORRAL 02</span><span class="c-lab">Course</span></button>
+  <button class="cseg" data-v="reg"><span class="c-no">CORRAL 03</span><span class="c-lab">Registration</span></button>
+  <button class="cseg" data-v="timing"><span class="c-no">CORRAL 04</span><span class="c-lab">Timing &amp; Corrals</span></button>
+  <button class="cseg" data-v="vols"><span class="c-no">CORRAL 05</span><span class="c-lab">Volunteers &amp; Medical</span></button>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ VIEW 1 · RACE WEEK ============ -->
+<section class="view on" id="week">
+  <div class="vhead">
+    <h2>Race Week Punch-List</h2>
+    <div class="vnote">Ledger synced <b>Mon 06:42</b>. Open items auto-escalate to at-risk 48 h before their slot. Gun is <b>07:00 Sunday</b>.</div>
+  </div>
+  <div class="cols">
+    <div class="maincol">
+      <div class="card">
+        <div class="card-h"><h3>Task ledger, Monday through gun</h3><span class="h-note" id="ledgerNote"></span></div>
+        <div id="dayLedger"></div>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="card">
+        <div class="card-h"><h3>Sunday outlook</h3><span class="h-note">model run Sun 22:10</span></div>
+        <div class="card-b">
+          <div class="wx-strip" id="wxStrip"></div>
+          <div class="decision"><b>DECISION NOTE:</b> Forecast holds below the yellow-flag WBGT threshold through 10:00. Green flag expected at the gun; back-of-pack marathoners may see a yellow flag after 11:00 on the Esplanade. Re-poll at the Thursday 06:00 weather sync before ordering extra ice.</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Vendor contacts</h3><span class="h-note">final week</span></div>
+        <div class="card-b">
+          <ul class="contact-li" id="vendorList"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Race-week spend</h3><span class="h-note">approved POs</span></div>
+        <div class="card-b">
+          <ul class="contact-li" id="spendList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 2 · COURSE ============ -->
+<section class="view" id="course">
+  <div class="vhead">
+    <h2>Course</h2>
+    <div class="vnote">26.2 mi, harbor start at Ferry Quay, finish on the Esplanade. Course limit <b>6:30</b>, sweep bus holds 14:53/mi behind the last corral.</div>
+  </div>
+  <div class="cols">
+    <div class="maincol">
+      <div class="card profile-card">
+        <div class="card-h"><h3>Course profile, elevation and closures</h3><span class="h-note">USATF-certified HL-26-014 · surveyed Mar 2026</span></div>
+        <div class="card-b">
+          <svg id="courseSvg" viewBox="0 0 1080 300" width="100%" role="img" aria-label="Elevation profile of the 26.2 mile Harborline course with aid stations, timing mats, and road closure windows"></svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:rgba(201,79,43,.35)"></i>elevation</span>
+          <span><i style="background:rgba(232,185,59,.35)"></i>closure window</span>
+          <span><i style="background:var(--green)"></i>aid station</span>
+          <span><i style="background:var(--ink);width:2px"></i>timing mat</span>
+        </div>
+        <div id="mileDetail">Hover or tab across the profile for per-mile grade, road segment, and crew assignment.</div>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="card-h"><h3>Aid stations</h3><span class="h-note">cups staged Fri, gels staged Sat · shared course to the half split at mile 11.6</span></div>
+        <table id="aidTable">
+          <thead><tr><th>Station</th><th class="num">Mile</th><th>Captain</th><th class="num">Cups</th><th class="num">Gels</th><th>Medical</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="card">
+        <div class="card-h"><h3>Road closures</h3><span class="h-note">city permit 26-1180</span></div>
+        <div class="card-b" id="closureList"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Police liaison</h3><span class="h-note">per segment</span></div>
+        <div class="card-b"><ul class="contact-li" id="policeList"></ul></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Cutoffs</h3><span class="h-note">from gun</span></div>
+        <div class="card-b"><ul class="contact-li" id="cutoffList"></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 3 · REGISTRATION ============ -->
+<section class="view" id="reg">
+  <div class="vhead">
+    <h2>Registration</h2>
+    <div class="vnote">Registration closes <b>Wed 16 Sep 23:59</b> or at cap. Bib pickup Fri 12:00 to 20:00 and Sat 09:00 to 18:00 at the Harbor Hall expo.</div>
+  </div>
+  <div class="cols">
+    <div class="maincol">
+      <div class="card">
+        <div class="card-h">
+          <h3>Fill against cap, by corralled distance</h3>
+          <div class="chips" id="distChips" role="group" aria-label="Distance filter">
+            <button class="chip act" data-d="All">All</button>
+            <button class="chip" data-d="Marathon">Marathon</button>
+            <button class="chip" data-d="Half">Half</button>
+            <button class="chip" data-d="10K">10K</button>
+          </div>
+        </div>
+        <div class="card-b" id="corralBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Signups per week, last 10 weeks</h3><span class="h-note">registration db, week ending Sunday</span></div>
+        <div class="card-b" style="padding:12px 10px 6px">
+          <svg id="signupSvg" viewBox="0 0 680 260" width="100%" role="img" aria-label="Weekly signups per distance over the last ten weeks"></svg>
+        </div>
+        <div class="legend">
+          <span><i style="background:var(--orange)"></i>Marathon</span>
+          <span><i style="background:var(--green)"></i>Half</span>
+          <span><i style="background:var(--yellow)"></i>10K</span>
+        </div>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="card">
+        <div class="card-h"><h3>Shirt sizes</h3><span class="h-note">6,800 ordered</span></div>
+        <div class="card-b" id="shirtRows"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Transfer / deferral ledger</h3><span class="h-note">latest 6 of 95</span></div>
+        <div class="card-b">
+          <ul class="ledger-li" id="xferList"></ul>
+          <div class="kicker" style="margin-top:10px">Season totals: 34 transfers at $15, 61 deferrals to 2027 at $25. Caps above already reflect processed rows.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 4 · TIMING & CORRALS ============ -->
+<section class="view" id="timing">
+  <div class="vhead">
+    <h2>Timing &amp; Corrals</h2>
+    <div class="vnote">Chip on bib, disposable UHF. Net time official for age groups; <b>gun time</b> governs overall podium per USATF rule set.</div>
+  </div>
+  <div class="cols">
+    <div class="maincol">
+      <div class="card" style="overflow-x:auto">
+        <div class="card-h"><h3>Wave and corral assignments</h3><span class="h-note">click a column to sort · sizes locked at bib print</span></div>
+        <table id="waveTable">
+          <thead><tr>
+            <th class="sortable" data-k="wave">Wave<span class="arr" data-a="wave"></span></th>
+            <th class="sortable" data-k="dist">Distance<span class="arr" data-a="dist"></span></th>
+            <th>Corral seed</th>
+            <th class="num sortable" data-k="size">Size<span class="arr" data-a="size"></span></th>
+            <th class="num sortable" data-k="gun">Target gun<span class="arr" data-a="gun"></span></th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card asphalt">
+        <div class="card-h"><h3>Timing board, last test-read per mat</h3><span class="h-note">bench + field loop, Mon 14 Sep</span></div>
+        <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Mat</th><th>Placement</th><th class="num">Tag passes</th><th class="num">Reads</th><th class="num">Rate</th><th>Tested</th><th>Note</th></tr></thead>
+          <tbody id="matBody"></tbody>
+        </table>
+        </div>
+        <div class="board-foot">Mile 20 mat re-test scheduled Thu 17 Sep after cable reseat. Commit criterion: every mat at 99.5% or better before Friday staging.</div>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="card">
+        <div class="card-h"><h3>Chip inventory</h3><span class="h-note">counted Mon 06:30</span></div>
+        <div class="chipinv" id="chipInv"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Seeding rules</h3><span class="h-note">v3, final</span></div>
+        <div class="card-b"><ol class="rule-li" id="seedRules"></ol></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 5 · VOLUNTEERS & MEDICAL ============ -->
+<section class="view" id="vols">
+  <div class="vhead">
+    <h2>Volunteers &amp; Medical</h2>
+    <div class="vnote">620 shift slots across 6 zones, <b>572 filled</b> at Monday sync. Medical direction: Dr. I. Nakamura, race medical director.</div>
+  </div>
+  <div class="cols">
+    <div class="maincol">
+      <div class="card">
+        <div class="card-h"><h3>Shift roster fill by zone</h3><span class="h-note">confirm open shifts as captains report in</span></div>
+        <div class="card-b" id="zoneRoster"></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Medical stations and supplies</h3><span class="h-note">checklist walked Mon 05:50</span></div>
+        <div class="card-b" id="medStations"></div>
+      </div>
+    </div>
+    <div class="rail">
+      <div class="card">
+        <div class="card-h"><h3>Radio channels</h3><span class="h-note">UHF repeater, Harbor Hill</span></div>
+        <div class="card-b"><ul class="radio-li" id="radioList"></ul></div>
+      </div>
+      <div class="card">
+        <div class="card-h"><h3>Radio protocol</h3><span class="h-note">brief Sat 17:30</span></div>
+        <div class="card-b"><ol class="rule-li" id="radioRules"></ol></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================================================================
+   STRIDE · Harborline Marathon race-ops console
+   All rendering is data-driven from the arrays below.
+   ================================================================ */
+
+/* ---------- shared data ---------- */
+const REG=[
+  {d:"Marathon",reg:2412,cap:2600,color:"var(--orange)",note:"93% of cap · pace of fill suggests sellout by Wed close"},
+  {d:"Half",    reg:3158,cap:3400,color:"var(--green)", note:"93% of cap · largest field, corrals E through H"},
+  {d:"10K",     reg:1230,cap:1400,color:"var(--yellow)",note:"88% of cap · Esplanade loop, single out-and-back"}
+];
+/* total registered: 2412 + 3158 + 1230 = 6800 */
+
+const ELEV=[ /* [mile, feet] */
+  [0,18],[1,22],[2,30],[3,26],[4,34],[5,52],[6,88],[7,140],[8,205],[9,168],
+  [10,110],[11,84],[12,66],[13,58],[14,62],[15,74],[16,96],[17,118],[18,104],
+  [19,92],[20,88],[21,132],[22,158],[23,120],[24,76],[25,44],[26,24],[26.2,20]
+];
+const SEGS=[ /* per-mile road + crew, mile i covers [i, i+1) */
+  {to:4,  road:"Ferry Quay and Canning Street",   crew:"Harbor crew (A. Renaud)"},
+  {to:8,  road:"Beacon Hill Road, climb side",    crew:"Beacon crew (S. Kowalczyk)"},
+  {to:11, road:"Beacon Hill Road, descent",       crew:"Beacon crew (S. Kowalczyk)"},
+  {to:15, road:"Alder Loop and Dockside Parkway", crew:"Dockside crew (L. Haugen)"},
+  {to:19, road:"Millrace Path",                   crew:"Dockside crew (L. Haugen)"},
+  {to:23, road:"Gasworks Rise",                   crew:"Gasworks crew (C. Vance)"},
+  {to:26.2,road:"Harborline Esplanade",           crew:"Gasworks crew (C. Vance)"}
+];
+const AID=[
+  {id:"AS1", mile:2.4, capt:"A. Renaud",     cups:11800,gels:0,   med:false},
+  {id:"AS2", mile:5.1, capt:"D. Mbeki",      cups:11600,gels:0,   med:true},
+  {id:"AS3", mile:7.6, capt:"S. Kowalczyk",  cups:11400,gels:0,   med:false},
+  {id:"AS4", mile:10.0,capt:"J. Tran",       cups:11200,gels:6000,med:true},
+  {id:"AS5", mile:12.4,capt:"M. Ferreira",   cups:5600, gels:0,   med:false},
+  {id:"AS6", mile:14.8,capt:"L. Haugen",     cups:5400, gels:3000,med:true},
+  {id:"AS7", mile:17.2,capt:"P. Adeyemi",    cups:5200, gels:0,   med:false},
+  {id:"AS8", mile:19.6,capt:"C. Vance",      cups:5200, gels:3000,med:true},
+  {id:"AS9", mile:21.9,capt:"N. Odom",       cups:5000, gels:0,   med:true},
+  {id:"AS10",mile:24.3,capt:"E. Castillo",   cups:5000, gels:0,   med:true}
+];
+const MATS_ON_COURSE=[ /* the two on-course split mats drawn on the profile */
+  {mile:13.1,label:"HALF MAT"},
+  {mile:20,  label:"MILE 20 MAT"}
+];
+const CLOSURES=[
+  {seg:"Segment 1",from:0,   to:4,   where:"Harbor district: Ferry Quay, Canning St", win:"05:30 to 09:15", police:"Sgt. T. Whitfield", ph:"(555) 014-2201"},
+  {seg:"Segment 2",from:4,   to:11,  where:"Beacon Hill Road, both directions",       win:"06:00 to 11:30", police:"Sgt. R. Okafor",    ph:"(555) 014-2202"},
+  {seg:"Segment 3",from:11,  to:19,  where:"Alder Loop, Dockside Pkwy, Millrace",     win:"06:15 to 13:00", police:"Lt. H. Braddock",   ph:"(555) 014-2203"},
+  {seg:"Segment 4",from:19,  to:26.2,where:"Gasworks Rise and the Esplanade",         win:"06:30 to 14:30", police:"Sgt. Y. Park",      ph:"(555) 014-2204"}
+];
+const CUTOFFS=[
+  ["Half split, mile 11.6","3:00 from gun"],
+  ["Mile 20 mat","5:00 from gun"],
+  ["Finish line","6:30 course limit"],
+  ["Sweep bus pace","14:53 per mile behind wave D"]
+];
+
+const TASKS=[
+  {day:"Monday 14 Sep",items:[
+    {t:"Barricade count confirmed against permit map",sub:"Bayline Event Rentals · 412 sections, 28 water-fill",own:"G. Alvarez",st:"ok",stamp:"09:10"},
+    {t:"Timing kit bench test, all five mats",sub:"SplitWorks Timing · mile 20 mat flagged, cable reseat",own:"R. Osei",st:"risk",stamp:"13:20"},
+    {t:"Corral signage proofs to print",sub:"waves A through K, Anton numerals, weatherproof stock",own:"M. Cho",st:"ok",stamp:"15:45"}
+  ]},
+  {day:"Tuesday 15 Sep",items:[
+    {t:"Water pallet delivery to Dockside depot",sub:"52 pallets, 218,400 cups equivalent · PO $1,840",own:"J. Tran",st:"pend",act:"Mark delivered"},
+    {t:"Permit final walkthrough with city ops",sub:"route HL-26-014, all four closure segments",own:"Race director",st:"pend",act:"Mark complete"},
+    {t:"Volunteer shirt boxes sorted by zone",sub:"620 staff shirts, zone-color coded",own:"K. Brandt",st:"ok",stamp:"Mon 17:05"}
+  ]},
+  {day:"Wednesday 16 Sep",items:[
+    {t:"Gel shipment received and counted",sub:"12,000 units citrus/berry · PO $4,080",own:"L. Haugen",st:"pend",act:"Mark delivered"},
+    {t:"Radio bank charge and channel test",sub:"64 handsets, 6 channels on Harbor Hill repeater",own:"F. Duval",st:"pend",act:"Mark complete"},
+    {t:"Medical cots and AED cross-check",sub:"4 stations plus finish tent, delivery from HarborMed",own:"Dr. I. Nakamura",st:"ok",stamp:"Tue 11:30"}
+  ]},
+  {day:"Thursday 17 Sep",items:[
+    {t:"Course paint, mile marker stakes, split arrows",sub:"paint crew rolls 04:30, half split at 11.6 double-flagged",own:"C. Vance",st:"pend",act:"Mark complete"},
+    {t:"Mile 20 mat re-test after cable reseat",sub:"commit criterion 99.5% read rate",own:"R. Osei",st:"pend",act:"Log re-test"},
+    {t:"Weather sync 06:00, ice order decision",sub:"hold extra ice PO ($640) unless yellow-flag risk rises",own:"Race director",st:"pend",act:"Mark complete"}
+  ]},
+  {day:"Friday 18 Sep",items:[
+    {t:"Packet pickup opens 12:00 at Harbor Hall",sub:"38 expo volunteers on shift, bib range audit at close",own:"K. Brandt",st:"pend",act:"Mark open"},
+    {t:"Timing mats staged to course positions",sub:"start, 10K split, half, mile 20, finish",own:"R. Osei",st:"pend",act:"Mark staged"}
+  ]},
+  {day:"Saturday 19 Sep",items:[
+    {t:"Overnight barricade drops begin 22:00",sub:"segments 1 and 2 first, police escort on Beacon Hill",own:"G. Alvarez",st:"pend",act:"Mark started"},
+    {t:"Corral flag and gantry install",sub:"start village, waves A through K signage",own:"M. Cho",st:"pend",act:"Mark complete"},
+    {t:"Final police and captains briefing 17:00",sub:"Harbor Hall annex, radio protocol walkthrough",own:"Race director",st:"pend",act:"Mark held"}
+  ]},
+  {day:"Sunday 20 Sep, race day",items:[
+    {t:"Ops center opens 03:30, radio check 04:00",sub:"all channels, all captains",own:"F. Duval",st:"pend"},
+    {t:"Corrals open 06:00, anthem 06:52, gun 07:00",sub:"waves release on 4 minute centers",own:"Start referee",st:"pend"},
+    {t:"Course reopens rolling behind sweep",sub:"segment 4 hard reopen 14:30",own:"C. Vance",st:"pend"}
+  ]}
+];
+const VENDORS=[
+  {who:"Bayline Event Rentals",sub:"barricades, gantry",ph:"(555) 014-8830"},
+  {who:"SplitWorks Timing",sub:"mats, chips, results",ph:"(555) 014-6644"},
+  {who:"HarborMed Services",sub:"medical staffing",ph:"(555) 014-7702"},
+  {who:"Port Alder City Ops",sub:"permits, closures",ph:"(555) 014-1100"}
+];
+const SPEND=[
+  {who:"Barricades and gantry",sub:"Bayline, net 30",ph:"$6,200"},
+  {who:"Water, 52 pallets",sub:"PO 2611, Tue delivery",ph:"$1,840"},
+  {who:"Gels, 12,000 units",sub:"PO 2614, Wed delivery",ph:"$4,080"},
+  {who:"Ice contingency",sub:"held pending Thu sync",ph:"$640"}
+];
+const WX=[
+  {t:"05:00",temp:52,wind:"6 NW",flag:"g"},{t:"06:00",temp:53,wind:"6 NW",flag:"g"},
+  {t:"07:00",temp:55,wind:"8 NW",flag:"g"},{t:"08:00",temp:58,wind:"8 W",flag:"g"},
+  {t:"09:00",temp:62,wind:"9 W",flag:"g"},{t:"10:00",temp:66,wind:"10 W",flag:"g"},
+  {t:"11:00",temp:69,wind:"11 SW",flag:"y"},{t:"12:00",temp:71,wind:"12 SW",flag:"y"}
+];
+
+const SIGNUPS={ /* weekly signups, weeks W-10 .. W-1 */
+  weeks:["W-10","W-9","W-8","W-7","W-6","W-5","W-4","W-3","W-2","W-1"],
+  Marathon:[64,78,92,118,141,163,187,214,176,98],
+  Half:[92,108,131,156,184,212,238,262,231,144],
+  "10K":[30,38,47,55,66,79,88,97,84,52]
+};
+const SHIRTS=[ /* sums to 6,800 */
+  ["XS",408],["S",1224],["M",2176],["L",1904],["XL",816],["XXL",272]
+];
+const XFERS=[
+  {who:"Bib 1184, R. Calloway",what:"Transfer, Marathon to Half",fee:"$15",when:"Sun 13 Sep",st:"ok"},
+  {who:"Bib 2077, S. Iwu",what:"Deferral to 2027",fee:"$25",when:"Sun 13 Sep",st:"ok"},
+  {who:"Bib 445, T. Marsh",what:"Transfer, Half to 10K",fee:"$15",when:"Sat 12 Sep",st:"ok"},
+  {who:"Bib 3310, P. Lindqvist",what:"Deferral to 2027, medical",fee:"$25 waived",when:"Sat 12 Sep",st:"ok"},
+  {who:"Bib 902, A. Duplessis",what:"Transfer, Marathon to Half",fee:"$15",when:"Fri 11 Sep",st:"pend"},
+  {who:"Bib 1560, H. Okonkwo",what:"Deferral to 2027",fee:"$25",when:"Fri 11 Sep",st:"ok"}
+];
+
+const WAVES=[ /* sizes sum to distance registrations */
+  {wave:"A",dist:"Marathon",seed:"Verified sub 3:05, elites and seeded",size:600,gun:"07:00:00"},
+  {wave:"B",dist:"Marathon",seed:"3:05 to 3:35 verified",size:620,gun:"07:04:00"},
+  {wave:"C",dist:"Marathon",seed:"3:35 to 4:10 verified or estimated",size:610,gun:"07:08:00"},
+  {wave:"D",dist:"Marathon",seed:"Open, 4:10 and slower",size:582,gun:"07:12:00"},
+  {wave:"E",dist:"Half",seed:"Verified sub 1:28",size:820,gun:"07:35:00"},
+  {wave:"F",dist:"Half",seed:"1:28 to 1:48 verified",size:800,gun:"07:39:00"},
+  {wave:"G",dist:"Half",seed:"1:48 to 2:10, estimated accepted",size:790,gun:"07:43:00"},
+  {wave:"H",dist:"Half",seed:"Open, 2:10 and slower",size:748,gun:"07:47:00"},
+  {wave:"J",dist:"10K",seed:"Verified sub 52:00",size:640,gun:"08:15:00"},
+  {wave:"K",dist:"10K",seed:"Open seeding",size:590,gun:"08:19:00"}
+];
+/* marathon 600+620+610+582 = 2412 · half 820+800+790+748 = 3158 · 10K 640+590 = 1230 */
+
+const MATS=[
+  {mat:"START",place:"Ferry Quay gantry, paired",passes:400,reads:400,rate:"100.00%",when:"Mon 10:22",note:"nominal"},
+  {mat:"10K SPLIT",place:"Canning St, mile 6.2",passes:400,reads:399,rate:"99.75%",when:"Mon 11:05",note:"nominal"},
+  {mat:"HALF",place:"Dockside Pkwy, mile 13.1",passes:400,reads:400,rate:"100.00%",when:"Mon 11:41",note:"nominal"},
+  {mat:"MILE 20",place:"Gasworks Rise, mile 20.0",passes:400,reads:396,rate:"99.00%",when:"Mon 12:18",note:"reseat cable, re-test Thu",warn:true},
+  {mat:"FINISH",place:"Esplanade chute, paired",passes:800,reads:799,rate:"99.88%",when:"Mon 13:02",note:"nominal"}
+];
+const CHIPS=[ /* 6800 + 480 + 170 = 7450 */
+  {k:"On hand",v:"7,450",c:"counted at bib room"},
+  {k:"Assigned to bibs",v:"6,800",c:"printed and encoded"},
+  {k:"Spares staged",v:"480",c:"packet-pickup swaps"},
+  {k:"In test loop",v:"170",c:"bench and field reads"}
+];
+const SEED_RULES=[
+  "Corral seed requires a verified result from a certified course within 24 months; otherwise the runner takes the open corral for the distance.",
+  "Waves release on 4 minute centers. Start referee may hold a wave for chute congestion; gun times shift, net times are unaffected.",
+  "Downgrades (transfer to a shorter distance) keep the earned seed. Upgrades re-seed to the open corral.",
+  "Wheelchair and duo entries roll 06:55, five minutes ahead of wave A, with a dedicated lead vehicle.",
+  "Bandit policy: unchipped runners are pulled at the half split and mile 20 mats."
+];
+
+const ZONES=[
+  {zone:"Start Village",need:120,filled:112,shifts:[
+    {t:"04:00 to 08:30, corral marshals",need:70,filled:70},
+    {t:"04:30 to 09:00, gear drop intake",need:50,filled:42,open:true}
+  ]},
+  {zone:"Course North (miles 1 to 11)",need:140,filled:121,shifts:[
+    {t:"05:30 to 10:30, aid stations 1 to 4",need:96,filled:88,open:true},
+    {t:"05:30 to 11:30, crossings and cheer control",need:44,filled:33,open:true}
+  ]},
+  {zone:"Course South (miles 11 to 24)",need:130,filled:126,shifts:[
+    {t:"06:00 to 13:00, aid stations 5 to 10",need:100,filled:98,open:true},
+    {t:"06:00 to 14:00, sweep support",need:30,filled:28,open:true}
+  ]},
+  {zone:"Finish Chute",need:90,filled:88,shifts:[
+    {t:"07:30 to 14:30, chute and water",need:60,filled:60},
+    {t:"07:30 to 14:30, results and awards",need:30,filled:28,open:true}
+  ]},
+  {zone:"Gear Check",need:60,filled:54,shifts:[
+    {t:"04:30 to 09:00, intake at start",need:30,filled:30},
+    {t:"09:00 to 15:00, return at finish",need:30,filled:24,open:true}
+  ]},
+  {zone:"Medal and Food",need:80,filled:71,shifts:[
+    {t:"08:00 to 15:00, medals and blankets",need:40,filled:38,open:true},
+    {t:"08:00 to 15:00, food line",need:40,filled:33,open:true}
+  ]}
+];
+const MED=[
+  {name:"Med 1, mile 5.1 (AS2)",lead:"EMT pair, HarborMed unit 12",supplies:[
+    ["Saline cases","8 of 8","ok"],["Ice, chests","6 of 6","ok"],["Cots","4 of 4","ok"],["AED","1 of 1","ok"],["Blister kits","12 of 12","ok"]]},
+  {name:"Med 2, half split, mile 13.1",lead:"RN team, Dr. Nakamura oversight",supplies:[
+    ["Saline cases","10 of 10","ok"],["Ice, chests","8 of 8","ok"],["Cots","6 of 6","ok"],["AED","2 of 2","ok"],["Blister kits","16 of 16","ok"]]},
+  {name:"Med 3, mile 20, Gasworks Rise",lead:"EMT pair + physio bench",supplies:[
+    ["Saline cases","6 of 10","short"],["Ice, chests","8 of 8","ok"],["Cots","6 of 6","ok"],["AED","1 of 1","ok"],["Salt packets","400 of 400","ok"]]},
+  {name:"Finish medical tent, Esplanade",lead:"Physician-led, 2 ambulances staged",supplies:[
+    ["Saline cases","24 of 24","ok"],["Ice immersion tubs","3 of 4","short"],["Cots","20 of 20","ok"],["AED","3 of 3","ok"],["Wheelchairs","8 of 8","ok"]]}
+];
+const RADIO=[
+  {ch:"CH 1",who:"Race command",hold:"director, ops center"},
+  {ch:"CH 2",who:"Medical net",hold:"Dr. Nakamura, all med stations"},
+  {ch:"CH 3",who:"Course ops",hold:"crews, aid captains"},
+  {ch:"CH 4",who:"Transport and sweep",hold:"buses, lead and tail vehicles"},
+  {ch:"CH 5",who:"Finish and announce",hold:"chute, results, awards"},
+  {ch:"CH 6",who:"Volunteers",hold:"zone captains, gear check"}
+];
+const RADIO_RULES=[
+  "Medical traffic preempts all channels. Any runner-down call moves to CH 2 and stays there until cleared.",
+  "Plain speech, no codes. Identify by zone and station, for example: Course South, AS7.",
+  "Course reopening calls come only from race command on CH 1, relayed by segment.",
+  "Radio checks at 04:00 and 06:15 race morning; dead handset swaps at the ops center."
+];
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const nf=n=>n.toLocaleString("en-US");
+let toastTimer=null;
+function toast(msg){
+  const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3400);
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+/* ---------- nav: corral segments ---------- */
+$$(".cseg").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    $$(".cseg").forEach(b=>{b.classList.toggle("act",b===btn);b.setAttribute("aria-pressed",b===btn?"true":"false");});
+    $$(".view").forEach(v=>v.classList.toggle("on",v.id===btn.dataset.v));
+  });
+});
+
+/* ================================================================
+   VIEW 1 · RACE WEEK
+   ================================================================ */
+function stampFor(item){
+  if(item.st==="ok")  return `<span class="stamp ok">Confirmed ${esc(item.stamp||"")}</span>`;
+  if(item.st==="risk")return `<span class="stamp risk">At risk ${esc(item.stamp||"")}</span>`;
+  return `<span class="stamp pend">Pending</span>`;
+}
+function renderLedger(){
+  const host=$("#dayLedger");host.innerHTML="";
+  let open=0,total=0;
+  TASKS.forEach((day,di)=>{
+    const blk=document.createElement("div");blk.className="day-block";
+    const openN=day.items.filter(i=>i.st!=="ok").length;
+    total+=day.items.length;open+=openN;
+    let rows="";
+    day.items.forEach((it,ii)=>{
+      rows+=`<div class="task">
+        <div><span class="t-name">${esc(it.t)}</span><span class="t-sub">${esc(it.sub)}</span></div>
+        <div class="t-owner">${esc(it.own)}</div>
+        <div>${stampFor(it)}</div>
+        <div>${it.act&&it.st!=="ok"?`<button class="act-btn" data-day="${di}" data-item="${ii}">${esc(it.act)}</button>`:""}</div>
+      </div>`;
+    });
+    blk.innerHTML=`<div class="day-head"><span class="d-name">${esc(day.day)}</span><span class="d-count">${openN? openN+" open":"clear"}</span></div>${rows}`;
+    host.appendChild(blk);
+  });
+  $("#ledgerNote").textContent=`${open} open of ${total} items`;
+  $$("#dayLedger .act-btn").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const it=TASKS[+b.dataset.day].items[+b.dataset.item];
+      it.st="ok";
+      const now=new Date();
+      it.stamp=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+      renderLedger();
+      toast(`Ledger stamped ${it.stamp}: ${it.t}`);
+    });
+  });
+}
+function renderWx(){
+  $("#wxStrip").innerHTML=WX.map(w=>`<div class="wx-cell flag-${w.flag}${w.flag==="y"?" flag-y":""}">
+    <div class="w-t">${w.t}</div><div class="w-temp">${w.temp}&deg;F</div><div class="w-wind">${esc(w.wind)} mph</div>
+  </div>`).join("");
+}
+function renderContacts(id,list){
+  $(id).innerHTML=list.map(v=>`<li><span class="who"><b>${esc(v.who)}</b><span>${esc(v.sub)}</span></span><span class="ph">${esc(v.ph)}</span></li>`).join("");
+}
+
+/* ================================================================
+   VIEW 2 · COURSE  (signature elevation profile)
+   ================================================================ */
+const CH={w:1080,h:300,l:46,r:16,t:26,b:44,maxE:220,maxM:26.2};
+const cx=m=>CH.l+(m/CH.maxM)*(CH.w-CH.l-CH.r);
+const cy=e=>CH.t+(1-e/CH.maxE)*(CH.h-CH.t-CH.b);
+function elevAt(m){
+  for(let i=1;i<ELEV.length;i++){
+    if(m<=ELEV[i][0]){
+      const [m0,e0]=ELEV[i-1],[m1,e1]=ELEV[i];
+      return e0+(e1-e0)*((m-m0)/(m1-m0));
+    }
+  }
+  return ELEV[ELEV.length-1][1];
+}
+function segFor(m){for(const s of SEGS){if(m<s.to)return s;}return SEGS[SEGS.length-1];}
+function closureFor(m){for(const c of CLOSURES){if(m>=c.from&&m<c.to)return c;}return CLOSURES[CLOSURES.length-1];}
+
+function renderCourse(){
+  const svg=$("#courseSvg");
+  let s="";
+  /* closure window shading (bib yellow, low alpha) */
+  CLOSURES.forEach(c=>{
+    s+=`<rect x="${cx(c.from)}" y="${CH.t-14}" width="${cx(c.to)-cx(c.from)}" height="${CH.h-CH.t-CH.b+14}" fill="rgba(232,185,59,.12)"/>`;
+    s+=`<text x="${(cx(c.from)+cx(c.to))/2}" y="${CH.t-4}" font-size="8.5" fill="#8A8177" text-anchor="middle">${c.win}</text>`;
+  });
+  /* elevation gridlines */
+  [0,50,100,150,200].forEach(e=>{
+    s+=`<line x1="${CH.l}" y1="${cy(e)}" x2="${CH.w-CH.r}" y2="${cy(e)}" stroke="#E2DBD0" stroke-width="1"/>`;
+    s+=`<text x="${CH.l-6}" y="${cy(e)+3}" font-size="9" fill="#8A8177" text-anchor="end">${e}</text>`;
+  });
+  s+=`<text x="${CH.l-6}" y="${CH.t-4}" font-size="8" fill="#8A8177" text-anchor="end">ft</text>`;
+  /* elevation area + line */
+  let area=`M ${cx(0)} ${cy(0)}`;let line="";
+  ELEV.forEach((p,i)=>{const X=cx(p[0]),Y=cy(p[1]);area+=` L ${X} ${Y}`;line+=(i?" L":"M")+` ${X} ${Y}`;});
+  area+=` L ${cx(26.2)} ${cy(0)} Z`;
+  s+=`<path d="${area}" fill="rgba(201,79,43,.12)"/>`;
+  s+=`<path d="${line}" fill="none" stroke="#C94F2B" stroke-width="2.2" stroke-linejoin="round"/>`;
+  /* mile ticks */
+  for(let m=0;m<=26;m++){
+    const X=cx(m),maj=(m%2===0);
+    s+=`<line x1="${X}" y1="${CH.h-CH.b}" x2="${X}" y2="${CH.h-CH.b+(maj?7:4)}" stroke="#8A8177" stroke-width="1"/>`;
+    if(maj)s+=`<text x="${X}" y="${CH.h-CH.b+19}" font-size="9" fill="#8A8177" text-anchor="middle">${m}</text>`;
+  }
+  s+=`<line x1="${cx(26.2)}" y1="${CH.h-CH.b}" x2="${cx(26.2)}" y2="${CH.h-CH.b+7}" stroke="#1E1B18" stroke-width="1.5"/>`;
+  s+=`<text x="${cx(26.2)}" y="${CH.h-CH.b+19}" font-size="9" fill="#1E1B18" text-anchor="end">26.2</text>`;
+  s+=`<text x="${(CH.l+CH.w-CH.r)/2}" y="${CH.h-6}" font-size="9" fill="#8A8177" text-anchor="middle" letter-spacing="2">MILES · FERRY QUAY START TO ESPLANADE FINISH</text>`;
+  /* baseline */
+  s+=`<line x1="${CH.l}" y1="${CH.h-CH.b}" x2="${CH.w-CH.r}" y2="${CH.h-CH.b}" stroke="#1E1B18" stroke-width="1.5"/>`;
+  /* aid station flags */
+  AID.forEach(a=>{
+    const X=cx(a.mile),Y=cy(elevAt(a.mile));
+    s+=`<line x1="${X}" y1="${Y}" x2="${X}" y2="${Y-20}" stroke="#2E7D5B" stroke-width="1.6"/>`;
+    s+=`<path d="M ${X} ${Y-20} L ${X+11} ${Y-16.5} L ${X} ${Y-13} Z" fill="#2E7D5B"/>`;
+    s+=`<text x="${X+2}" y="${Y-23}" font-size="8" fill="#2E7D5B">${a.id}</text>`;
+  });
+  /* timing mats */
+  MATS_ON_COURSE.forEach(mt=>{
+    const X=cx(mt.mile);
+    s+=`<line x1="${X}" y1="${CH.t+4}" x2="${X}" y2="${CH.h-CH.b}" stroke="#1E1B18" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+    s+=`<rect x="${X-5}" y="${CH.h-CH.b-6}" width="10" height="6" fill="#1E1B18"/>`;
+    s+=`<text x="${X}" y="${CH.t+14}" font-size="8.5" fill="#1E1B18" text-anchor="middle" font-weight="700">${mt.label}</text>`;
+  });
+  /* hover highlight rect (moved by JS) */
+  s+=`<rect id="segHi" x="0" y="${CH.t-14}" width="0" height="${CH.h-CH.t-CH.b+14}" fill="rgba(201,79,43,.10)" style="display:none" pointer-events="none"/>`;
+  /* interactive per-mile segments */
+  const bounds=[];for(let m=0;m<26;m++)bounds.push([m,m+1]);bounds.push([26,26.2]);
+  bounds.forEach(([m0,m1])=>{
+    s+=`<rect class="seg-rect" data-m0="${m0}" data-m1="${m1}" x="${cx(m0)}" y="${CH.t-14}" width="${cx(m1)-cx(m0)}" height="${CH.h-CH.t-CH.b+14}" fill="transparent" tabindex="0" role="button" aria-label="Mile ${m0} to ${m1} detail"/>`;
+  });
+  svg.innerHTML=s;
+  const hi=$("#segHi");
+  $$(".seg-rect",svg).forEach(r=>{
+    const show=()=>{
+      const m0=+r.dataset.m0,m1=+r.dataset.m1;
+      const e0=Math.round(elevAt(m0)),e1=Math.round(elevAt(m1));
+      const grade=(((e1-e0)/((m1-m0)*5280))*100).toFixed(1);
+      const seg=segFor(m0),cl=closureFor(m0);
+      const gtxt=(grade>0?"+":"")+grade+"% avg grade";
+      $("#mileDetail").innerHTML=`<b>Mile ${m0} to ${m1}</b> · ${e0} ft to ${e1} ft, ${gtxt} · ${esc(seg.road)} · <b>${esc(seg.crew)}</b> · closure ${cl.win} (${cl.seg})`;
+      hi.setAttribute("x",cx(m0));hi.setAttribute("width",cx(m1)-cx(m0));hi.style.display="";
+    };
+    r.addEventListener("mouseenter",show);
+    r.addEventListener("focus",show);
+    r.addEventListener("blur",()=>{hi.style.display="none";});
+  });
+  svg.addEventListener("mouseleave",()=>{hi.style.display="none";});
+}
+function renderAid(){
+  $("#aidTable tbody").innerHTML=AID.map(a=>`<tr>
+    <td class="mono" style="font-weight:700">${a.id}</td>
+    <td class="num">${a.mile.toFixed(1)}</td>
+    <td>${esc(a.capt)}</td>
+    <td class="num">${nf(a.cups)}</td>
+    <td class="num">${a.gels?nf(a.gels):"&middot;"}</td>
+    <td>${a.med?'<span class="stamp ok">EMT pair</span>':'<span class="stamp" style="color:var(--muted);border-color:var(--line)">Radio only</span>'}</td>
+  </tr>`).join("");
+}
+function renderClosures(){
+  $("#closureList").innerHTML=CLOSURES.map(c=>`<div class="closure-row">
+    <div class="cr-top"><span>${esc(c.seg)} · mi ${c.from} to ${c.to}</span><span class="mono">${c.win}</span></div>
+    <div class="cr-sub">${esc(c.where)}</div>
+  </div>`).join("");
+  renderContacts("#policeList",CLOSURES.map(c=>({who:c.police,sub:c.seg+" · "+c.win,ph:c.ph})));
+  $("#cutoffList").innerHTML=CUTOFFS.map(c=>`<li><span class="who"><b>${esc(c[0])}</b></span><span class="ph">${esc(c[1])}</span></li>`).join("");
+}
+
+/* ================================================================
+   VIEW 3 · REGISTRATION
+   ================================================================ */
+let distFilter="All";
+function renderCorrals(){
+  const rows=REG.filter(r=>distFilter==="All"||r.d===distFilter);
+  $("#corralBars").innerHTML=rows.map(r=>{
+    const pct=Math.round((r.reg/r.cap)*100);
+    return `<div class="corral-bar">
+      <div class="cb-top">
+        <span class="cb-name">${esc(r.d)}</span>
+        <span class="cb-num"><b>${nf(r.reg)}</b> of ${nf(r.cap)} cap · ${nf(r.cap-r.reg)} bibs left</span>
+      </div>
+      <div class="corral-track" role="img" aria-label="${r.d} ${pct} percent full">
+        <div class="corral-fill" style="width:${pct}%;background:${r.color}"></div>
+        <span class="cb-pct">${pct}%</span>
+      </div>
+      <div class="cb-note">${esc(r.note)}</div>
+    </div>`;
+  }).join("");
+}
+$$("#distChips .chip").forEach(c=>{
+  c.addEventListener("click",()=>{
+    distFilter=c.dataset.d;
+    $$("#distChips .chip").forEach(x=>x.classList.toggle("act",x===c));
+    renderCorrals();
+  });
+});
+function renderSignups(){
+  const W=680,H=260,L=44,R=14,T=18,B=34,maxY=280;
+  const xx=i=>L+(i/(SIGNUPS.weeks.length-1))*(W-L-R);
+  const yy=v=>T+(1-v/maxY)*(H-T-B);
+  let s="";
+  [0,70,140,210,280].forEach(v=>{
+    s+=`<line x1="${L}" y1="${yy(v)}" x2="${W-R}" y2="${yy(v)}" stroke="#E2DBD0"/>`;
+    s+=`<text x="${L-6}" y="${yy(v)+3}" font-size="9" fill="#8A8177" text-anchor="end">${v}</text>`;
+  });
+  SIGNUPS.weeks.forEach((w,i)=>{
+    s+=`<text x="${xx(i)}" y="${H-B+16}" font-size="9" fill="#8A8177" text-anchor="middle">${w}</text>`;
+  });
+  const series=[["Marathon","#C94F2B"],["Half","#2E7D5B"],["10K","#E8B93B"]];
+  series.forEach(([k,col])=>{
+    const pts=SIGNUPS[k].map((v,i)=>`${xx(i)},${yy(v)}`).join(" ");
+    s+=`<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    SIGNUPS[k].forEach((v,i)=>{s+=`<circle cx="${xx(i)}" cy="${yy(v)}" r="2.6" fill="${col}"/>`;});
+  });
+  s+=`<line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#1E1B18" stroke-width="1.4"/>`;
+  $("#signupSvg").innerHTML=s;
+}
+function renderShirts(){
+  const max=Math.max(...SHIRTS.map(x=>x[1]));
+  $("#shirtRows").innerHTML=SHIRTS.map(([sz,n])=>`<div class="shirt-row">
+    <span class="s-size">${sz}</span>
+    <span class="s-track"><span class="s-fill" style="display:block;width:${Math.round(n/max*100)}%"></span></span>
+    <span class="s-n">${nf(n)}</span>
+  </div>`).join("");
+}
+function renderXfers(){
+  $("#xferList").innerHTML=XFERS.map(x=>`<li>
+    <div class="l-top"><b>${esc(x.who)}</b><span class="l-fee">${esc(x.fee)}</span></div>
+    <div class="l-sub">${esc(x.what)} · ${esc(x.when)} · ${x.st==="ok"?"processed":"pending review"}</div>
+  </li>`).join("");
+}
+
+/* ================================================================
+   VIEW 4 · TIMING & CORRALS
+   ================================================================ */
+let sortK="wave",sortDir=1;
+function renderWaves(){
+  const rows=[...WAVES].sort((a,b)=>{
+    const va=a[sortK],vb=b[sortK];
+    const cmp=(typeof va==="number")?va-vb:String(va).localeCompare(String(vb));
+    return cmp*sortDir;
+  });
+  $("#waveTable tbody").innerHTML=rows.map(w=>`<tr>
+    <td class="mono" style="font-weight:700;color:var(--orange)">${w.wave}</td>
+    <td>${esc(w.dist)}</td>
+    <td>${esc(w.seed)}</td>
+    <td class="num">${nf(w.size)}</td>
+    <td class="num" style="font-weight:700">${w.gun}</td>
+  </tr>`).join("")
+  +`<tr><td colspan="3" style="font-family:var(--mono);font-size:10.5px;color:var(--muted)">10 waves · marathon 2,412 + half 3,158 + 10K 1,230</td>
+     <td class="num" style="font-weight:700">6,800</td><td class="num" style="color:var(--muted)">4 min centers</td></tr>`;
+  $$("#waveTable .arr").forEach(a=>{a.textContent=a.dataset.a===sortK?(sortDir===1?"▲":"▼"):"";});
+}
+$$("#waveTable th.sortable").forEach(th=>{
+  th.addEventListener("click",()=>{
+    if(sortK===th.dataset.k)sortDir*=-1;else{sortK=th.dataset.k;sortDir=1;}
+    renderWaves();
+  });
+});
+function renderMats(){
+  $("#matBody").innerHTML=MATS.map(m=>`<tr>
+    <td class="mono" style="font-weight:700">${esc(m.mat)}</td>
+    <td>${esc(m.place)}</td>
+    <td class="num">${nf(m.passes)}</td>
+    <td class="num">${nf(m.reads)}</td>
+    <td class="num ${m.warn?"rate-warn":"rate-ok"}">${m.rate}</td>
+    <td class="mono" style="font-size:11px">${esc(m.when)}</td>
+    <td style="font-size:11.5px;${m.warn?"color:var(--yellow)":""}">${esc(m.note)}</td>
+  </tr>`).join("");
+}
+function renderChips(){
+  $("#chipInv").innerHTML=CHIPS.map(c=>`<div class="ci"><div class="k">${esc(c.k)}</div><div class="v">${c.v}</div><div class="c">${esc(c.c)}</div></div>`).join("");
+}
+function renderRules(id,list){
+  $(id).innerHTML=list.map(r=>`<li>${esc(r)}</li>`).join("");
+}
+
+/* ================================================================
+   VIEW 5 · VOLUNTEERS & MEDICAL
+   ================================================================ */
+function renderZones(){
+  const host=$("#zoneRoster");host.innerHTML="";
+  ZONES.forEach((z,zi)=>{
+    const pct=Math.round(z.filled/z.need*100);
+    const row=document.createElement("div");row.className="zone-row";
+    let shifts="";
+    z.shifts.forEach((sh,si)=>{
+      shifts+=`<div class="shift">
+        <span class="sh-t">${esc(sh.t)}</span>
+        <span class="mono" style="font-size:11px">${sh.filled} / ${sh.need}</span>
+        <span>${sh.open&&sh.filled<sh.need?`<button class="act-btn" data-z="${zi}" data-s="${si}">Confirm shift</button>`:`<span class="stamp ok">Staffed</span>`}</span>
+      </div>`;
+    });
+    row.innerHTML=`<div class="z-top"><span class="z-name">${esc(z.zone)}</span><span class="z-n">${z.filled} of ${z.need} · ${pct}%</span></div>
+      <div class="z-track"><div class="z-fill${pct<88?" low":""}" style="width:${pct}%"></div></div>${shifts}`;
+    host.appendChild(row);
+  });
+  $$("#zoneRoster .act-btn").forEach(b=>{
+    b.addEventListener("click",()=>{
+      const z=ZONES[+b.dataset.z],sh=z.shifts[+b.dataset.s];
+      if(sh.filled<sh.need){sh.filled++;z.filled++;}
+      renderZones();
+      toast(`Shift confirmed: ${z.zone}, ${sh.t} now ${sh.filled} of ${sh.need}`);
+    });
+  });
+}
+function renderMed(){
+  $("#medStations").innerHTML=MED.map(m=>`<div class="med-station">
+    <div class="m-top"><span class="m-name">${esc(m.name)}</span><span class="m-lead">${esc(m.lead)}</span></div>
+    ${m.supplies.map(s=>`<div class="supply"><span>${esc(s[0])}</span><span class="${s[2]}">${esc(s[1])}${s[2]==="short"?" · SHORT, reorder by Thu":""}</span></div>`).join("")}
+  </div>`).join("");
+}
+function renderRadio(){
+  $("#radioList").innerHTML=RADIO.map(r=>`<li><span class="ch">${r.ch}</span><span>${esc(r.who)}</span><span class="hold">${esc(r.hold)}</span></li>`).join("");
+}
+
+/* ---------- boot ---------- */
+renderLedger();renderWx();
+renderContacts("#vendorList",VENDORS);renderContacts("#spendList",SPEND);
+renderCourse();renderAid();renderClosures();
+renderCorrals();renderSignups();renderShirts();renderXfers();
+renderWaves();renderMats();renderChips();renderRules("#seedRules",SEED_RULES);
+renderZones();renderMed();renderRadio();renderRules("#radioRules",RADIO_RULES);
+</script>
+</body>
+</html>

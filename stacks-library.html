@@ -1,0 +1,1036 @@
+<!-- stacks-library: a free dashboard template from https://getdashboardtemplates.com (MIT licensed). Live preview: https://getdashboardtemplates.com/d/stacks-library -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacks · Hartwell Public Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Source+Sans+3:wght@400;500;600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F4EC;
+  --card:#FFFFFF;
+  --ink:#24211B;
+  --rule:#D8D2C2;
+  --rule-lt:#E8E3D4;
+  --muted:#857D6D;
+  --stamp:#B3402A;
+  --blue:#2F5B7C;
+  --kraft:#C9B99B;
+  --kraft-lt:#EDE6D4;
+  --brass:#AD8C4A;
+  --brass-dk:#8A6D33;
+  --disp:"Newsreader",serif;
+  --ui:"Source Sans 3",sans-serif;
+  --mono:"Courier Prime",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:14.5px;line-height:1.5}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+::selection{background:rgba(179,64,42,.16)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.typed{font-family:var(--mono);letter-spacing:.02em}
+.eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+svg text{font-family:var(--mono)}
+
+/* ================= shell: catalog cabinet + paper page ================= */
+.shell{display:grid;grid-template-columns:212px 1fr;min-height:100vh}
+.cabinet{background:#E7DFC9;border-right:1px solid var(--kraft);box-shadow:inset -6px 0 12px rgba(36,33,27,.06);padding:22px 16px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.cab-brand{padding:0 4px 16px;border-bottom:1px solid var(--kraft)}
+.cab-brand h1{font-family:var(--disp);font-weight:700;font-size:30px;letter-spacing:.01em;line-height:1}
+.cab-brand h1 em{font-style:italic;color:var(--stamp)}
+.cab-brand .eyebrow{margin-top:6px;color:#6E664F}
+.drawers{display:flex;flex-direction:column;gap:11px;padding-top:18px;flex:1}
+.drawer{display:block;width:100%;text-align:center;background:var(--kraft-lt);border:1px solid #C4B694;padding:10px 10px 9px;box-shadow:0 1px 0 rgba(36,33,27,.10),inset 0 1px 0 rgba(255,255,255,.65);transition:transform .16s,box-shadow .16s}
+.drawer .slot{display:block;border:1px solid var(--brass);background:#FFFEF9;box-shadow:inset 0 0 0 1px rgba(173,140,74,.25);padding:5px 6px 4px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--ink)}
+.drawer .slot small{display:block;font-size:8.5px;letter-spacing:.18em;color:var(--muted);margin-top:1px}
+.drawer .pull{display:block;width:46px;height:12px;margin:9px auto 1px;background:var(--brass);border:1px solid var(--brass-dk);border-radius:1px 1px 6px 6px;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.18);position:relative}
+.drawer .pull::after{content:"";position:absolute;left:9px;right:9px;top:4px;height:5px;background:#6E5526;border-radius:0 0 4px 4px;box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.drawer:hover{transform:translateX(3px)}
+.drawer.act{transform:translateX(8px);box-shadow:4px 5px 10px rgba(36,33,27,.18),inset 0 1px 0 rgba(255,255,255,.65)}
+.drawer.act .slot{color:var(--stamp);border-color:var(--stamp);font-weight:700}
+.cab-foot{border-top:1px solid var(--kraft);padding:14px 4px 0;font-family:var(--mono);font-size:10.5px;color:#6E664F;line-height:1.9;letter-spacing:.03em}
+.cab-foot b{color:var(--ink);font-weight:700}
+
+.page{padding:30px 42px 70px;min-width:0;max-width:1320px}
+.view{display:none}
+.view.on{display:block}
+
+/* view head: printed form header */
+.vhead{border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:22px;position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:22px;flex-wrap:wrap}
+.vhead::after{content:"";position:absolute;left:0;right:0;bottom:-5px;border-bottom:1px solid var(--ink)}
+.vhead h2{font-family:var(--disp);font-size:30px;font-weight:600;letter-spacing:.005em;line-height:1.1;margin-top:3px}
+.vhead .vnote{font-size:13px;color:var(--muted);max-width:430px;text-align:right}
+.vhead .vnote b{color:var(--ink);font-weight:600;font-family:var(--mono);font-size:12.5px}
+.datestamp{font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.10em;color:var(--stamp);border:2px solid var(--stamp);padding:4px 10px 3px;transform:rotate(-2deg);display:inline-block;background:rgba(179,64,42,.03)}
+
+/* sheets: printed panels */
+.sheet{background:var(--card);border:1px solid var(--rule);box-shadow:0 1px 0 rgba(36,33,27,.05)}
+.sheet-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:12px 16px 10px;border-bottom:1px solid var(--rule)}
+.sheet-head h3{font-family:var(--disp);font-size:17px;font-weight:600}
+.sheet-head .note{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em;text-align:right}
+.sheet-body{padding:14px 16px}
+
+/* generic ruled tables */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px 7px;border-bottom:1px solid var(--ink);font-weight:400;white-space:nowrap}
+td{padding:8px 12px;border-bottom:1px solid var(--rule-lt);vertical-align:baseline}
+tr:last-child td{border-bottom:none}
+td.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px}
+th.r,td.r{text-align:right}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--ink)}
+th.sortable .dir{color:var(--stamp);margin-left:3px}
+
+/* ================= view 1 · circulation ================= */
+.circ-hero{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-bottom:16px;align-items:start}
+
+/* the date-due card */
+.duecard{background:#FFFEF8;border:1px solid var(--kraft);box-shadow:0 2px 0 rgba(36,33,27,.07),0 1px 0 rgba(36,33,27,.05);padding:0}
+.duecard-head{text-align:center;padding:16px 18px 10px;border-bottom:2px solid var(--ink);position:relative}
+.duecard-head .lib{font-family:var(--mono);font-size:11px;letter-spacing:.26em;color:var(--ink)}
+.duecard-head h3{font-family:var(--mono);font-weight:700;font-size:25px;letter-spacing:.34em;margin:4px 0 2px;padding-left:.34em}
+.duecard-head .sub{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.duecard-head .datestamp{position:absolute;right:14px;top:14px;font-size:10.5px;transform:rotate(3deg)}
+.duecard-cols{display:grid;grid-template-columns:52px 44px 84px 1fr 88px 62px;gap:0 10px;padding:7px 16px 5px;border-bottom:1px solid var(--ink);font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.duerow{display:grid;grid-template-columns:52px 44px 84px 1fr 88px 62px;gap:0 10px;padding:7px 16px 6px;border-bottom:1px solid var(--rule-lt);align-items:baseline;position:relative;font-family:var(--mono);font-size:12.5px}
+.duerow:last-child{border-bottom:none}
+.duerow .t{color:var(--muted)}
+.duerow .br{font-weight:700;font-size:11px;letter-spacing:.06em}
+.duerow .act-tag{font-size:10px;letter-spacing:.10em;font-weight:700}
+.duerow .act-tag.co{color:var(--blue)}
+.duerow .act-tag.rt{color:var(--ink)}
+.duerow .act-tag.rn{color:var(--muted)}
+.duerow .ttl{font-family:var(--ui);font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.duerow .ttl .cn{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:6px}
+.duerow .due{color:var(--stamp);font-weight:700;font-size:11.5px;letter-spacing:.05em;transform:rotate(-1.2deg);display:inline-block}
+.duerow .fine{text-align:right;font-size:12px}
+.duerow .fine.owed{color:var(--stamp);font-weight:700}
+.duerow.overdue{background:rgba(179,64,42,.045)}
+.duerow.overdue .ovstamp{position:absolute;right:150px;top:50%;transform:translateY(-50%) rotate(-7deg);border:2px solid var(--stamp);color:var(--stamp);font-weight:700;font-size:9.5px;letter-spacing:.22em;padding:1px 6px 0 8px;opacity:.85;pointer-events:none;background:rgba(255,254,248,.75)}
+.duecard-foot{border-top:1px solid var(--ink);padding:8px 16px 10px;font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.03em;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.duecard-foot b{color:var(--ink)}
+
+.circ-side{display:flex;flex-direction:column;gap:16px}
+.tallies{display:grid;grid-template-columns:repeat(3,1fr)}
+.tallies .cell{padding:13px 14px 11px;border-right:1px solid var(--rule-lt)}
+.tallies .cell:last-child{border-right:none}
+.tallies .k{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.tallies .v{font-family:var(--mono);font-size:26px;font-weight:700;margin-top:2px}
+.tallies .c{font-size:11px;color:var(--muted)}
+.tallies .v.red{color:var(--stamp)}
+.chipbar{display:flex;gap:6px;flex-wrap:wrap}
+.bchip{font-family:var(--mono);font-size:11px;letter-spacing:.08em;padding:5px 12px 4px;border:1px solid var(--rule);background:var(--card);color:var(--muted);transition:border-color .15s,color .15s}
+.bchip:hover{border-color:var(--muted);color:var(--ink)}
+.bchip.act{border-color:var(--stamp);color:var(--stamp);font-weight:700;background:rgba(179,64,42,.04)}
+.flow-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:0 16px 12px}
+.flow-note b{color:var(--stamp)}
+.titles-list{list-style:none}
+.titles-list li{display:grid;grid-template-columns:26px 1fr auto;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule-lt);align-items:baseline}
+.titles-list li:last-child{border-bottom:none}
+.titles-list .rk{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.titles-list .ti b{font-weight:600}
+.titles-list .ti .au{color:var(--muted);font-size:12.5px}
+.titles-list .ti .cn{display:block;font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.04em}
+.titles-list .ct{font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.circ-low{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;margin-top:16px;align-items:start}
+
+/* ================= view 2 · collections ================= */
+.dewey-rows{display:flex;flex-direction:column}
+.drow{display:grid;grid-template-columns:190px 1fr 92px 96px;gap:14px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--rule-lt)}
+.drow:last-child{border-bottom:none}
+.drow .dc{font-family:var(--mono);font-size:12px}
+.drow .dc b{font-size:13px;font-weight:700}
+.drow .dc span{display:block;font-family:var(--ui);font-size:11.5px;color:var(--muted)}
+.drow .hn{font-family:var(--mono);font-size:12.5px;text-align:right}
+.drow .tn{font-family:var(--mono);font-size:12.5px;text-align:right}
+.drow .tn small{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.drow .tn.low{color:var(--stamp);font-weight:700}
+.coll-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
+.coll-notes{list-style:none}
+.coll-notes li{padding:8px 0;border-bottom:1px solid var(--rule-lt);font-size:13px;display:flex;justify-content:space-between;gap:12px}
+.coll-notes li:last-child{border-bottom:none}
+.coll-notes .val{font-family:var(--mono);font-size:12.5px;white-space:nowrap;color:var(--ink)}
+.coll-notes .val.red{color:var(--stamp);font-weight:700}
+.cond-tag{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--rule);padding:1px 6px;color:var(--muted);white-space:nowrap}
+.cond-tag.worn{border-color:var(--stamp);color:var(--stamp)}
+
+/* ================= view 3 · branches ================= */
+.br-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
+.cmp-table td:first-child{font-weight:600}
+.cmp-table .sub{display:block;font-size:11px;color:var(--muted);font-weight:400}
+.cmp-table td.hi{background:rgba(47,91,124,.06)}
+.plan-legend{display:flex;gap:18px;padding:8px 16px 12px;font-family:var(--mono);font-size:10px;color:var(--muted);flex-wrap:wrap;letter-spacing:.04em}
+.plan-legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px;border:1px solid var(--kraft)}
+.roster-note{font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:10px 16px 12px;border-top:1px solid var(--rule-lt)}
+
+/* ================= view 4 · holds ================= */
+.holds-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start;margin-bottom:16px}
+tr.hq{cursor:pointer}
+tr.hq:hover td{background:rgba(201,185,155,.12)}
+tr.hq.open td{background:rgba(47,91,124,.06);border-bottom-color:transparent}
+tr.hq .caret{font-family:var(--mono);color:var(--muted);font-size:11px}
+tr.hq.open .caret{color:var(--blue)}
+tr.hq-detail td{background:rgba(47,91,124,.04);border-bottom:1px solid var(--rule);padding:12px 16px 14px}
+.hqd{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:18px;font-size:12.5px}
+.hqd h4{font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:400;margin-bottom:5px}
+.hqd ul{list-style:none}
+.hqd li{display:flex;justify-content:space-between;padding:2px 0;font-family:var(--mono);font-size:12px}
+.hqd .hnote{grid-column:1/-1;font-size:12px;color:var(--muted);border-top:1px solid var(--rule-lt);padding-top:8px}
+.hqd .hnote b{color:var(--stamp);font-family:var(--mono);font-size:11.5px}
+.ill-dir{font-family:var(--mono);font-size:10px;letter-spacing:.10em;font-weight:700}
+.ill-dir.bor{color:var(--blue)}
+.ill-dir.len{color:var(--stamp)}
+.ill-st{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+.req-list{list-style:none}
+.req-list li{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:10px 0;border-bottom:1px solid var(--rule-lt);align-items:center}
+.req-list li:last-child{border-bottom:none}
+.req-list .rt b{font-weight:600}
+.req-list .rt .au{color:var(--muted);font-size:12.5px}
+.req-list .rmeta{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.03em}
+.req-list .rmeta b{color:var(--ink);font-weight:700}
+.votebar{display:inline-block;height:7px;background:var(--kraft);vertical-align:1px;margin-right:7px;border:1px solid #B5A47F}
+.order-btn{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;font-weight:700;border:1.5px solid var(--stamp);color:var(--stamp);padding:5px 13px 4px;transition:background .15s,color .15s;white-space:nowrap}
+.order-btn:hover{background:var(--stamp);color:#FFFEF8}
+.order-btn[disabled]{border-color:var(--rule);color:var(--muted);cursor:default;background:none}
+
+/* ================= view 5 · programs ================= */
+.week{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border-left:1px solid var(--rule)}
+.daycol{border-right:1px solid var(--rule);min-height:210px;display:flex;flex-direction:column}
+.daycol .dhead{font-family:var(--mono);font-size:10.5px;letter-spacing:.10em;padding:8px 10px 6px;border-bottom:1px solid var(--ink);color:var(--ink);display:flex;justify-content:space-between;align-items:baseline}
+.daycol .dhead small{color:var(--muted);font-size:9.5px}
+.daycol.today .dhead{color:var(--stamp);font-weight:700}
+.daycol.today{background:rgba(179,64,42,.028)}
+.pcards{padding:8px;display:flex;flex-direction:column;gap:8px}
+.pcard{border:1px solid var(--rule);border-left:3px solid var(--kraft);background:var(--card);padding:7px 9px 8px;text-align:left;font-size:12px;line-height:1.4}
+.pcard .pt{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.04em}
+.pcard .pn{font-weight:600;font-size:12.5px;margin:1px 0}
+.pcard .pw{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.03em}
+.pcard .pw b{color:var(--blue);font-weight:700}
+.pcard.story{border-left-color:var(--blue)}
+.pcard.club{border-left-color:var(--ink)}
+.pcard.maker{border-left-color:var(--stamp)}
+.pcard .full{color:var(--stamp);font-weight:700}
+.prog-low{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.prog-legend{display:flex;gap:18px;padding:10px 16px;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.06em;border-top:1px solid var(--rule-lt);flex-wrap:wrap}
+.prog-legend i{display:inline-block;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+
+/* ================= toast ================= */
+.toast{position:fixed;right:24px;bottom:24px;background:#FFFEF8;border:1.5px solid var(--stamp);color:var(--ink);padding:11px 16px;font-family:var(--mono);font-size:12px;letter-spacing:.02em;box-shadow:5px 5px 0 rgba(36,33,27,.12);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:60;max-width:360px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast b{color:var(--stamp)}
+
+/* ================= responsive ================= */
+@media (max-width:1280px){
+  .page{padding:26px 26px 60px}
+  .circ-hero,.circ-low,.coll-grid,.br-grid,.holds-grid,.prog-low{grid-template-columns:1fr}
+  .duerow .ttl{white-space:normal}
+}
+@media (max-width:1100px){
+  .shell{grid-template-columns:1fr}
+  .cabinet{position:static;height:auto;flex-direction:row;align-items:center;gap:16px;padding:12px 18px;box-shadow:inset 0 -6px 12px rgba(36,33,27,.05);border-right:none;border-bottom:1px solid var(--kraft)}
+  .cab-brand{border-bottom:none;padding:0 14px 0 0;border-right:1px solid var(--kraft)}
+  .cab-brand h1{font-size:22px}
+  .drawers{flex-direction:row;flex-wrap:wrap;padding-top:0;gap:8px}
+  .drawer{width:auto;padding:6px 8px}
+  .drawer .pull{display:none}
+  .drawer .slot small{display:none}
+  .drawer.act{transform:translateY(2px)}
+  .cab-foot{display:none}
+  .week{grid-template-columns:repeat(3,1fr)}
+  .daycol:nth-child(3n){border-right:1px solid var(--rule)}
+  .daycol{border-bottom:1px solid var(--rule);min-height:0}
+}
+@media (max-width:640px){
+  .page{padding:18px 14px 50px}
+  .vhead h2{font-size:24px}
+  .vhead .vnote{text-align:left}
+  .duecard-cols{display:none}
+  .duerow{grid-template-columns:52px 1fr 88px;grid-template-rows:auto auto}
+  .duerow .br,.duerow .fine{display:none}
+  .duerow .ovstamp{right:8px}
+  .week{grid-template-columns:1fr 1fr}
+  .tallies{grid-template-columns:repeat(3,1fr)}
+  .hqd{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ================= card catalog rail ================= -->
+<aside class="cabinet">
+  <div class="cab-brand">
+    <h1>Stacks<em>.</em></h1>
+    <div class="eyebrow">Hartwell Public Library</div>
+  </div>
+  <nav class="drawers" aria-label="Primary">
+    <button class="drawer act" data-v="circulation"><span class="slot">CIRCULATION<small>DR 1 · A TO CIR</small></span><span class="pull"></span></button>
+    <button class="drawer" data-v="collections"><span class="slot">COLLECTIONS<small>DR 2 · CIS TO DEW</small></span><span class="pull"></span></button>
+    <button class="drawer" data-v="branches"><span class="slot">BRANCHES<small>DR 3 · DEX TO HOL</small></span><span class="pull"></span></button>
+    <button class="drawer" data-v="holds"><span class="slot">HOLDS + ILL<small>DR 4 · HOM TO PRO</small></span><span class="pull"></span></button>
+    <button class="drawer" data-v="programs"><span class="slot">PROGRAMS<small>DR 5 · PRU TO Z</small></span><span class="pull"></span></button>
+  </nav>
+  <div class="cab-foot">
+    Form 11-C, morning review<br>
+    <b>FRI JUL 10 2026</b> · 10:45 a.m.<br>
+    Central open since <b>9:00</b><br>
+    Head librarian: <b>E. Marchetti</b>
+  </div>
+</aside>
+
+<!-- ================= page ================= -->
+<main class="page">
+
+<!-- ============ VIEW 1 · CIRCULATION ============ -->
+<section class="view on" id="circulation">
+  <div class="vhead">
+    <div>
+      <div class="eyebrow">Daily circulation record · all branches</div>
+      <h2>Circulation</h2>
+    </div>
+    <div class="vnote">Desk traffic normal for a Friday. Returns are running ahead of checkouts, as usual before a fair-weather weekend. Fines collected this morning: <b>$7.85</b>.</div>
+  </div>
+
+  <div class="circ-hero">
+    <div class="duecard">
+      <div class="duecard-head">
+        <div class="lib">HARTWELL PUBLIC LIBRARY</div>
+        <h3>DATE DUE</h3>
+        <div class="sub">CIRCULATION LEDGER · LATEST TWELVE TRANSACTIONS · ALL BRANCHES</div>
+        <span class="datestamp">JUL 10 '26</span>
+      </div>
+      <div class="duecard-cols"><span>Time</span><span>Br.</span><span>Action</span><span>Item and call number</span><span>Date due</span><span style="text-align:right">Fine</span></div>
+      <div id="dueRows"></div>
+      <div class="duecard-foot">
+        <span>Adult loan <b>28 days</b> · juvenile <b>14 days</b></span>
+        <span>Fine <b>$0.15</b> per day, cap $6.00 per item</span>
+        <span>Stamped by desk terminal <b>CEN-02</b></span>
+      </div>
+    </div>
+
+    <div class="circ-side">
+      <div class="sheet">
+        <div class="sheet-head"><h3>Today at the desks</h3><span class="note">since 9:00 a.m.</span></div>
+        <div class="tallies" id="tallies"></div>
+      </div>
+      <div class="sheet">
+        <div class="sheet-head"><h3>Hourly flow</h3><span class="note">Thu Jul 09, full day</span></div>
+        <div class="sheet-body" style="padding-bottom:8px">
+          <div class="chipbar" id="branchChips" role="group" aria-label="Branch selector"></div>
+          <svg id="flowSvg" viewBox="0 0 560 196" width="100%" role="img" aria-label="Hourly checkouts and returns by branch" style="margin-top:10px"></svg>
+        </div>
+        <div class="flow-note" id="flowNote"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="circ-low">
+    <div class="sheet">
+      <div class="sheet-head"><h3>Top circulating titles</h3><span class="note">week of Jul 06 · system-wide checkouts</span></div>
+      <div class="sheet-body"><ol class="titles-list" id="topTitles"></ol></div>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><h3>Desk notes</h3><span class="note">carried from Thursday close</span></div>
+      <div class="sheet-body">
+        <ul class="coll-notes">
+          <li><span>Book drop at Eastgate jammed overnight, cleared 8:40, all items backdated to Jul 09</span><span class="val">RESOLVED</span></li>
+          <li><span>Self-check kiosk 2 at Central rejecting worn barcodes, ticket filed with county IT</span><span class="val red">OPEN</span></li>
+          <li><span>Summer reading logs: 1,204 children registered, 318 logs turned in so far</span><span class="val">WK 4 OF 8</span></li>
+          <li><span>Cash drawer variance, all branches, yesterday</span><span class="val">$0.00</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 2 · COLLECTIONS ============ -->
+<section class="view" id="collections">
+  <div class="vhead">
+    <div>
+      <div class="eyebrow">Holdings census · adult nonfiction by Dewey hundreds</div>
+      <h2>Collections</h2>
+    </div>
+    <div class="vnote">Adult nonfiction counts <b>63,600</b> volumes. Fiction, juvenile and media add <b>32,850</b> for a system total of <b>96,450</b>. Turnover target is 1.0 per class.</div>
+  </div>
+
+  <div class="coll-grid">
+    <div class="sheet">
+      <div class="sheet-head"><h3>The hundreds, shelf by shelf</h3><span class="note">one spine per 450 volumes · annual turnover at right</span></div>
+      <div class="dewey-rows" id="deweyRows"></div>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><h3>Collection actions</h3><span class="note">standing orders and flags</span></div>
+      <div class="sheet-body">
+        <ul class="coll-notes">
+          <li><span>600s lead the system again: cookery and home repair drive a 1.45 turnover</span><span class="val">HEALTHY</span></li>
+          <li><span>200s and 800s sit under 0.75 turnover, third quarter running</span><span class="val red">REVIEW</span></li>
+          <li><span>Standing order: travel guides refresh, 42 titles arriving from the jobber</span><span class="val">JUL 17</span></li>
+          <li><span>Bindery shipment out: 28 volumes, mostly 700s folios</span><span class="val">DUE BACK AUG 12</span></li>
+          <li><span>Weeding quota for July, adult nonfiction</span><span class="val">61 OF 150 PULLED</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head"><h3>Weeding candidates</h3><span class="note">flagged by the CREW rule for each class · click a column head to sort</span></div>
+    <div style="overflow-x:auto">
+      <table id="weedTable">
+        <thead><tr>
+          <th>Call no.</th><th>Title</th><th>Author</th>
+          <th class="sortable r" data-k="added">Added<span class="dir"></span></th>
+          <th class="sortable r" data-k="circs">Lifetime circs<span class="dir"></span></th>
+          <th class="sortable" data-k="last">Last checkout<span class="dir"></span></th>
+          <th>Condition</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 3 · BRANCHES ============ -->
+<section class="view" id="branches">
+  <div class="vhead">
+    <div>
+      <div class="eyebrow">Central · Eastgate · Millbrook · Rosemont</div>
+      <h2>Branches</h2>
+    </div>
+    <div class="vnote">All four locations opened on time. Door count across the system yesterday was <b>904</b>, a touch over the July weekday average of 862.</div>
+  </div>
+
+  <div class="br-grid">
+    <div class="sheet">
+      <div class="sheet-head"><h3>Branch comparison</h3><span class="note">Thu Jul 09 unless noted · best in class shaded</span></div>
+      <div style="overflow-x:auto"><table class="cmp-table" id="cmpTable"></table></div>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><h3>Central, main floor</h3><span class="note">head count at 10:45 a.m. · 101 in the building · door count 236</span></div>
+      <div class="sheet-body" style="padding:10px 12px 4px">
+        <svg id="planSvg" viewBox="0 0 520 306" width="100%" role="img" aria-label="Floor plan of Central branch with room occupancy"></svg>
+      </div>
+      <div class="plan-legend">
+        <span><i style="background:rgba(201,185,155,.25)"></i>quiet</span>
+        <span><i style="background:rgba(201,185,155,.60)"></i>steady</span>
+        <span><i style="background:rgba(201,185,155,.95)"></i>near capacity</span>
+        <span>counts read <b class="typed">present / seats</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head"><h3>Desk roster, today</h3><span class="note">Fri Jul 10 · pages and shelvers not shown</span></div>
+    <div style="overflow-x:auto">
+      <table id="rosterTable">
+        <thead><tr><th>Branch</th><th>Post</th><th>Staff</th><th>Shift</th><th>Note</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="roster-note">Rosemont runs a single service desk. T. Nakagawa floats to Eastgate at 2:00 for the job search workshop.</div>
+  </div>
+</section>
+
+<!-- ============ VIEW 4 · HOLDS ============ -->
+<section class="view" id="holds">
+  <div class="vhead">
+    <div>
+      <div class="eyebrow">Reserves, interlibrary loan, purchase requests</div>
+      <h2>Holds and Requests</h2>
+    </div>
+    <div class="vnote">Acquisitions trigger: order an added copy when active holds pass <b>4 per copy</b>. One title is over the line this morning and has copies on order.</div>
+  </div>
+
+  <div class="holds-grid">
+    <div class="sheet">
+      <div class="sheet-head"><h3>Holds queue</h3><span class="note">titles with the deepest queues · click a row for the routing detail</span></div>
+      <div style="overflow-x:auto">
+        <table id="holdsTable">
+          <thead><tr><th></th><th>Title</th><th>Call no.</th><th class="r">Copies</th><th class="r">Holds</th><th class="r">Per copy</th><th class="r">Est. wait, new hold</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><h3>Purchase requests</h3><span class="note">patron votes · policy 4.2 auto-approves above 8</span></div>
+      <div class="sheet-body"><ul class="req-list" id="reqList"></ul></div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="sheet-head"><h3>ILL ledger, interlibrary loan</h3><span class="note">open transactions · courier runs Tue and Fri</span></div>
+    <div style="overflow-x:auto">
+      <table id="illTable">
+        <thead><tr><th>Direction</th><th>Item</th><th>Partner library</th><th>Requested</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 5 · PROGRAMS ============ -->
+<section class="view" id="programs">
+  <div class="vhead">
+    <div>
+      <div class="eyebrow">Week of July 06 to July 11</div>
+      <h2>Programs</h2>
+    </div>
+    <div class="vnote">Nine programs completed Monday through Thursday, <b>132</b> attending against <b>165</b> seats. Five more run today and Saturday; the zine workshop is full with a waitlist.</div>
+  </div>
+
+  <div class="sheet" style="margin-bottom:16px">
+    <div class="sheet-head"><h3>This week's calendar</h3><span class="note">completed programs show attendance · upcoming show registration</span></div>
+    <div class="week" id="weekGrid"></div>
+    <div class="prog-legend">
+      <span><i style="background:var(--blue)"></i>storytime and early literacy</span>
+      <span><i style="background:var(--ink)"></i>clubs and circles</span>
+      <span><i style="background:var(--stamp)"></i>maker hour</span>
+      <span><i style="background:var(--kraft)"></i>talks and drop-ins</span>
+    </div>
+  </div>
+
+  <div class="prog-low">
+    <div class="sheet">
+      <div class="sheet-head"><h3>Attendance against capacity</h3><span class="note">completed, Mon Jul 06 to Thu Jul 09</span></div>
+      <div class="sheet-body" style="padding:10px 14px 6px">
+        <svg id="attSvg" viewBox="0 0 560 292" width="100%" role="img" aria-label="Attendance versus capacity for this week's completed programs"></svg>
+      </div>
+    </div>
+    <div class="sheet">
+      <div class="sheet-head"><h3>Room bookings, today</h3><span class="note">Fri Jul 10 · meeting and study rooms</span></div>
+      <div style="overflow-x:auto">
+        <table id="bookTable">
+          <thead><tr><th>Room</th><th>Br.</th><th>Time</th><th>Booked by</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ==================== data: one coherent morning, Fri Jul 10 2026 ==================== */
+
+const BRANCHES=[
+  {id:"CEN",name:"Central",hours:"9:00a to 8:00p",visits:412,computers:96,progWeek:58,checkYest:420},
+  {id:"EAS",name:"Eastgate",hours:"9:00a to 6:00p",visits:188,computers:41,progWeek:31,checkYest:190},
+  {id:"MIL",name:"Millbrook",hours:"9:00a to 6:00p",visits:164,computers:34,progWeek:24,checkYest:157},
+  {id:"ROS",name:"Rosemont",hours:"9:00a to 5:00p",visits:140,computers:27,progWeek:19,checkYest:126}
+];
+
+/* today so far, since 9:00: totals cross-check the tallies card */
+const TODAY={checkouts:{CEN:64,EAS:34,MIL:28,ROS:22},returns:{CEN:92,EAS:47,MIL:36,ROS:28},renewals:{CEN:24,EAS:13,MIL:11,ROS:9}};
+
+/* hourly flow, Thursday Jul 09, hours 9a..7p; sums match checkYest above */
+const FLOW={
+  CEN:{co:[22,31,38,44,41,36,39,47,52,44,26],rt:[30,38,41,46,43,39,41,45,48,40,22]},
+  EAS:{co:[9,14,18,21,19,16,17,22,24,19,11],rt:[12,16,19,22,20,18,19,21,22,17,9]},
+  MIL:{co:[8,12,15,17,16,13,14,18,20,15,9],rt:[10,13,16,18,17,15,15,17,18,13,8]},
+  ROS:{co:[6,9,12,14,12,11,12,15,16,12,7],rt:[8,11,13,15,13,12,13,14,15,11,6]}
+};
+const HOURS=["9a","10a","11a","12p","1p","2p","3p","4p","5p","6p","7p"];
+
+/* latest 12 transactions; fines at $0.15 per day overdue */
+const LEDGER=[
+  {t:"10:44",br:"CEN",act:"CHECKOUT",title:"The Salt Orchard",call:"FIC MAR",due:"AUG 07",od:0},
+  {t:"10:41",br:"EAS",act:"RETURN",title:"A Field Guide to Backyard Fungi",call:"579.6 HAL",due:"JUL 08",od:2},
+  {t:"10:38",br:"CEN",act:"RENEWAL",title:"The Weeknight Larder",call:"641.5 TAL",due:"AUG 07",od:0},
+  {t:"10:36",br:"ROS",act:"CHECKOUT",title:"Penny and the Paper Moon",call:"E HEN",due:"JUL 24",od:0},
+  {t:"10:31",br:"CEN",act:"RETURN",title:"The Cartographer's Bride",call:"FIC OYE",due:"JUL 10",od:0},
+  {t:"10:27",br:"MIL",act:"RETURN",title:"Small Engine Repair Basics",call:"621.43 PRU",due:"JUL 02",od:8},
+  {t:"10:24",br:"CEN",act:"CHECKOUT",title:"Rivermouth",call:"FIC ASH",due:"AUG 07",od:0},
+  {t:"10:19",br:"EAS",act:"CHECKOUT",title:"Bread for the Long Winter",call:"641.815 KEH",due:"AUG 07",od:0},
+  {t:"10:12",br:"CEN",act:"RETURN",title:"The Glass Harbor Letters",call:"FIC NAK",due:"JUL 04",od:6},
+  {t:"10:05",br:"ROS",act:"RENEWAL",title:"Learning Tagalog, Book One",call:"499.211 RAM",due:"AUG 07",od:0},
+  {t:"09:58",br:"MIL",act:"CHECKOUT",title:"The Owl Hours",call:"FIC BEL",due:"AUG 07",od:0},
+  {t:"09:51",br:"CEN",act:"RETURN",title:"Watercolor without Fear",call:"751.422 DOR",due:"JUL 10",od:0}
+];
+
+const TOP_TITLES=[
+  {title:"The Salt Orchard",author:"Ruth Marrow",call:"FIC MAR",ct:31},
+  {title:"The Glass Harbor Letters",author:"Kei Nakashima",call:"FIC NAK",ct:27},
+  {title:"The Weeknight Larder",author:"Priya Talwar",call:"641.5 TAL",ct:24},
+  {title:"Penny and the Paper Moon",author:"Greta Hennig",call:"E HEN",ct:22},
+  {title:"Rivermouth",author:"Colm Ashworth",call:"FIC ASH",ct:19},
+  {title:"A Field Guide to Backyard Fungi",author:"Signe Halvorsen",call:"579.6 HAL",ct:17},
+  {title:"The Owl Hours",author:"June Bellweather",call:"FIC BEL",ct:15},
+  {title:"Money after Sixty",author:"Douglas Okafor",call:"332.024 OKA",ct:13}
+];
+
+/* Dewey hundreds: holdings sum to 63,600; turnover = annual circ / holdings */
+const DEWEY=[
+  {code:"000",label:"General works, computing",h:2140,turn:0.79},
+  {code:"100",label:"Philosophy and psychology",h:3260,turn:1.10},
+  {code:"200",label:"Religion",h:2880,turn:0.62},
+  {code:"300",label:"Social sciences",h:9420,turn:0.85},
+  {code:"400",label:"Language",h:1950,turn:1.15},
+  {code:"500",label:"Science and mathematics",h:6730,turn:1.11},
+  {code:"600",label:"Technology and home arts",h:11240,turn:1.45},
+  {code:"700",label:"Arts and recreation",h:8610,turn:1.15},
+  {code:"800",label:"Literature",h:7480,turn:0.70},
+  {code:"900",label:"History and geography",h:9890,turn:0.82}
+];
+
+const WEEDING=[
+  {call:"004.6 WEN",title:"Home Networking Step by Step",author:"L. Wendt",added:2009,circs:38,last:"2020-01-14",lastTxt:"JAN 14 2020",cond:"Dated"},
+  {call:"025.04 BRA",title:"Searching the Open Web",author:"H. Brandt",added:2011,circs:22,last:"2021-03-03",lastTxt:"MAR 03 2021",cond:"Dated"},
+  {call:"133.9 CRO",title:"Voices from the Parlor",author:"E. Crowther",added:2007,circs:51,last:"2019-10-22",lastTxt:"OCT 22 2019",cond:"Worn"},
+  {call:"331.7 MOS",title:"Careers in Word Processing",author:"F. Mosley",added:2001,circs:63,last:"2019-08-30",lastTxt:"AUG 30 2019",cond:"Dated"},
+  {call:"616.85 PIL",title:"The Nervous Stomach",author:"R. Pilcher",added:2005,circs:47,last:"2021-06-11",lastTxt:"JUN 11 2021",cond:"Superseded"},
+  {call:"629.28 DUV",title:"Carburetor Tuning at Home",author:"M. Duvall",added:1998,circs:88,last:"2022-02-07",lastTxt:"FEB 07 2022",cond:"Worn"},
+  {call:"745.5 OST",title:"Crafts with Cassette Tape",author:"B. Ostrander",added:2012,circs:19,last:"2020-09-18",lastTxt:"SEP 18 2020",cond:"Low use"},
+  {call:"910.4 FEN",title:"Traveling with Traveler's Checks",author:"A. Fenwick",added:2004,circs:33,last:"2023-05-02",lastTxt:"MAY 02 2023",cond:"Dated"},
+  {call:"004.16 TAR",title:"Choosing Your First Tablet",author:"N. Tarrant",added:2013,circs:29,last:"2022-12-09",lastTxt:"DEC 09 2022",cond:"Dated"}
+];
+
+/* Central main floor at 10:45; Meeting Room A empty until the 11:00 booking */
+const ROOMS=[
+  {name:"Reading Room",x:10,y:10,w:220,h:130,occ:41,cap:60},
+  {name:"Nonfiction Stacks",x:240,y:10,w:160,h:130,occ:11,cap:24},
+  {name:"Periodicals",x:410,y:10,w:100,h:60,occ:8,cap:16},
+  {name:"Study 1 to 4",x:410,y:80,w:100,h:60,occ:6,cap:8},
+  {name:"Children's Room",x:10,y:150,w:160,h:140,occ:24,cap:35},
+  {name:"Computer Lab",x:180,y:150,w:140,h:90,occ:14,cap:20},
+  {name:"Meeting Room A",x:330,y:150,w:120,h:90,occ:0,cap:48,note:"booked 11:00"},
+  {name:"Circulation Desk",x:180,y:250,w:140,h:40,occ:3,cap:4,desk:true}
+];
+
+const ROSTER=[
+  {br:"Central",post:"Circulation desk",who:"R. Okafor",shift:"9:00 to 1:00",note:"then T. Lindqvist to close"},
+  {br:"Central",post:"Reference desk",who:"A. Brennan",shift:"9:00 to 5:00",note:"genealogy circle at 11:00"},
+  {br:"Central",post:"Children's desk",who:"P. Whitfield",shift:"9:00 to 3:00",note:"storytime 10:30"},
+  {br:"Eastgate",post:"Service desk",who:"J. Delgado",shift:"9:00 to 6:00",note:"lunch cover from Central"},
+  {br:"Eastgate",post:"Programs",who:"T. Nakagawa",shift:"2:00 to 6:00",note:"job search workshop"},
+  {br:"Millbrook",post:"Service desk",who:"S. Ferreira",shift:"9:00 to 6:00",note:""},
+  {br:"Millbrook",post:"Children's",who:"H. Aldous",shift:"9:00 to 1:00",note:"quilters in craft room"},
+  {br:"Rosemont",post:"Service desk",who:"M. Petrov",shift:"9:00 to 5:00",note:"solo desk, page at noon"}
+];
+
+/* holds: est wait = ceil(holds/copies) x loan weeks (4 adult, 2 juvenile) */
+const HOLDS=[
+  {title:"The Salt Orchard",call:"FIC MAR",copies:12,holds:58,loanWk:4,
+   split:{CEN:31,EAS:12,MIL:9,ROS:6},oldest:"MAY 28",status:"10 checked out, 2 in transit",order:"3 copies on order, arrive wk of Jul 20"},
+  {title:"The Glass Harbor Letters",call:"FIC NAK",copies:9,holds:33,loanWk:4,
+   split:{CEN:18,EAS:7,MIL:5,ROS:3},oldest:"JUN 04",status:"8 checked out, 1 on holds shelf",order:""},
+  {title:"Rivermouth",call:"FIC ASH",copies:7,holds:16,loanWk:4,
+   split:{CEN:9,EAS:3,MIL:2,ROS:2},oldest:"JUN 15",status:"7 checked out",order:""},
+  {title:"The Weeknight Larder",call:"641.5 TAL",copies:8,holds:12,loanWk:4,
+   split:{CEN:7,EAS:2,MIL:2,ROS:1},oldest:"JUN 21",status:"6 checked out, 2 in transit",order:""},
+  {title:"Money after Sixty",call:"332.024 OKA",copies:4,holds:11,loanWk:4,
+   split:{CEN:6,EAS:2,MIL:2,ROS:1},oldest:"JUN 09",status:"4 checked out",order:""},
+  {title:"Penny and the Paper Moon",call:"E HEN",copies:6,holds:9,loanWk:2,
+   split:{CEN:4,EAS:2,MIL:2,ROS:1},oldest:"JUN 27",status:"5 checked out, 1 being repaired",order:""}
+];
+
+const ILL=[
+  {dir:"BORROW",item:"Ledger of the Grange Societies, 1902 to 1911",partner:"Dunmore County Library",req:"JUN 24",due:"...",st:"IN TRANSIT TO US"},
+  {dir:"BORROW",item:"Norwegian Boatbuilding Traditions (623.82)",partner:"State Library Annex",req:"JUN 18",due:"AUG 03",st:"WITH PATRON"},
+  {dir:"BORROW",item:"Atlas of Vanished Rail Lines",partner:"Fairview Public Library",req:"JUL 07",due:"...",st:"REQUESTED"},
+  {dir:"LEND",item:"The Hartwell Mill Fire of 1911 (974.7 QUI)",partner:"Fairview Public Library",req:"JUL 02",due:"AUG 14",st:"SHIPPED JUL 08"},
+  {dir:"LEND",item:"Cheese Caves of the Driftless (641.373 SOR)",partner:"Dunmore County Library",req:"JUN 12",due:"JUL 24",st:"AT PARTNER"}
+];
+
+const REQUESTS=[
+  {title:"The Lantern Keeper's Daughter",author:"Marisol Vega",fmt:"Fiction, hardcover",votes:14,price:28.00},
+  {title:"Fermentation for Small Kitchens",author:"Ida Brantley",fmt:"Nonfiction, 641.61",votes:11,price:24.95},
+  {title:"Beekeeping in Cold Climates",author:"Werner Kolb",fmt:"Nonfiction, 638.1",votes:9,price:22.50},
+  {title:"The Night Ferry Home",author:"Aldo Ricci",fmt:"Large print fiction",votes:7,price:31.00},
+  {title:"Drawing Birds in Motion",author:"Fen Osei",fmt:"Nonfiction, 743.6",votes:5,price:19.95}
+];
+
+/* week of Jul 06 to 11; att=-1 means upcoming (reg shown instead) */
+const PROGRAMS=[
+  {day:"MON",date:"JUL 06",time:"10:30a",name:"Toddler Storytime",br:"CEN",room:"Children's Room",type:"story",cap:30,att:26,reg:0},
+  {day:"MON",date:"JUL 06",time:"10:00a",name:"Baby Rhyme Time",br:"EAS",room:"Community Room",type:"story",cap:20,att:17,reg:0},
+  {day:"TUE",date:"JUL 07",time:"10:30a",name:"Preschool Storytime",br:"MIL",room:"Story Corner",type:"story",cap:24,att:15,reg:0},
+  {day:"TUE",date:"JUL 07",time:"6:30p",name:"Evening Book Club",br:"CEN",room:"Meeting Room A",type:"club",cap:20,att:14,reg:0},
+  {day:"WED",date:"JUL 08",time:"4:00p",name:"Maker Hour: Cyanotypes",br:"CEN",room:"Workshop",type:"maker",cap:18,att:18,reg:0},
+  {day:"WED",date:"JUL 08",time:"6:00p",name:"ESL Conversation Circle",br:"EAS",room:"Community Room",type:"club",cap:16,att:14,reg:0},
+  {day:"WED",date:"JUL 08",time:"3:30p",name:"Block Builders Club",br:"ROS",room:"Activity Nook",type:"drop",cap:15,att:12,reg:0},
+  {day:"THU",date:"JUL 09",time:"1:00p",name:"Memoir Writing Group",br:"MIL",room:"Craft Room",type:"club",cap:12,att:9,reg:0},
+  {day:"THU",date:"JUL 09",time:"2:00p",name:"Knitting Drop-in",br:"ROS",room:"Activity Nook",type:"drop",cap:10,att:7,reg:0},
+  {day:"FRI",date:"JUL 10",time:"10:30a",name:"Toddler Storytime",br:"CEN",room:"Children's Room",type:"story",cap:30,att:-1,reg:28},
+  {day:"FRI",date:"JUL 10",time:"3:30p",name:"Teen Game Afternoon",br:"EAS",room:"Community Room",type:"drop",cap:24,att:-1,reg:15},
+  {day:"SAT",date:"JUL 11",time:"11:00a",name:"Family Storytime",br:"CEN",room:"Children's Room",type:"story",cap:40,att:-1,reg:33},
+  {day:"SAT",date:"JUL 11",time:"1:00p",name:"Maker Hour: Zines",br:"MIL",room:"Craft Room",type:"maker",cap:14,att:-1,reg:14},
+  {day:"SAT",date:"JUL 11",time:"2:00p",name:"Talk: The Hartwell Mill Fire of 1911",br:"CEN",room:"Meeting Room A",type:"drop",cap:60,att:-1,reg:41}
+];
+
+const BOOKINGS=[
+  {room:"Meeting Room A",br:"CEN",time:"11:00 to 12:30",who:"Hartwell Genealogy Circle"},
+  {room:"Meeting Room A",br:"CEN",time:"2:00 to 4:00",who:"Riverside Tenants Association"},
+  {room:"Meeting Room A",br:"CEN",time:"6:00 to 7:30",who:"Hartwell Chess Circle"},
+  {room:"Study Room 2",br:"CEN",time:"9:30 to 11:30",who:"Adult literacy tutoring"},
+  {room:"Community Room",br:"EAS",time:"1:00 to 3:00",who:"Job search workshop, staff-led"},
+  {room:"Craft Room",br:"MIL",time:"10:00 to 12:00",who:"Quilters of Millbrook"}
+];
+
+/* ==================== helpers ==================== */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const usd=n=>"$"+n.toFixed(2);
+let toastTimer=null;
+function toast(msg){
+  const t=$("#toast");t.innerHTML=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3400);
+}
+const svgEl=(tag,attrs)=>{
+  const e=document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  return e;
+};
+
+/* ==================== nav: pull a drawer, switch the view ==================== */
+$$(".drawer").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    $$(".drawer").forEach(b=>b.classList.toggle("act",b===btn));
+    $$(".view").forEach(v=>v.classList.toggle("on",v.id===btn.dataset.v));
+  });
+});
+
+/* ==================== view 1 · circulation ==================== */
+function renderLedger(){
+  const wrap=$("#dueRows");wrap.innerHTML="";
+  LEDGER.forEach(r=>{
+    const fine=r.od*0.15;
+    const row=document.createElement("div");
+    row.className="duerow"+(r.od>0?" overdue":"");
+    const cls=r.act==="CHECKOUT"?"co":r.act==="RETURN"?"rt":"rn";
+    row.innerHTML=
+      `<span class="t">${r.t}</span>`+
+      `<span class="br">${r.br}</span>`+
+      `<span class="act-tag ${cls}">${r.act}</span>`+
+      `<span class="ttl">${r.title}<span class="cn">${r.call}</span></span>`+
+      `<span><span class="due">${r.due}</span></span>`+
+      `<span class="fine ${r.od>0?"owed":""}">${r.od>0?usd(fine):"&middot;"}</span>`+
+      (r.od>0?`<span class="ovstamp">OVERDUE ${r.od}D</span>`:"");
+    wrap.appendChild(row);
+  });
+}
+function renderTallies(){
+  const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  const co=sum(TODAY.checkouts),rt=sum(TODAY.returns),rn=sum(TODAY.renewals);
+  $("#tallies").innerHTML=
+    `<div class="cell"><div class="k">Checkouts</div><div class="v">${co}</div><div class="c">CEN ${TODAY.checkouts.CEN} leads</div></div>`+
+    `<div class="cell"><div class="k">Returns</div><div class="v red">${rt}</div><div class="c">3 overdue so far</div></div>`+
+    `<div class="cell"><div class="k">Renewals</div><div class="v">${rn}</div><div class="c">phone and web</div></div>`;
+}
+let flowBranch="CEN";
+function renderChips(){
+  const bar=$("#branchChips");bar.innerHTML="";
+  BRANCHES.forEach(b=>{
+    const c=document.createElement("button");
+    c.className="bchip"+(b.id===flowBranch?" act":"");
+    c.textContent=b.id+" "+b.name.toUpperCase();
+    c.setAttribute("aria-pressed",b.id===flowBranch?"true":"false");
+    c.addEventListener("click",()=>{flowBranch=b.id;renderChips();renderFlow();});
+    bar.appendChild(c);
+  });
+}
+function renderFlow(){
+  const svg=$("#flowSvg");svg.innerHTML="";
+  const d=FLOW[flowBranch];
+  const W=560,H=196,pl=34,pr=10,pt=14,pb=28;
+  const max=Math.max(...d.co,...d.rt)*1.18;
+  const x=i=>pl+i*(W-pl-pr)/(HOURS.length-1);
+  const y=v=>pt+(H-pt-pb)*(1-v/max);
+  /* hairline grid, three rules */
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const v=Math.round(max*f/ (max>40?10:5))*(max>40?10:5);
+    if(v<=0||v>max)return;
+    svg.appendChild(svgEl("line",{x1:pl,x2:W-pr,y1:y(v),y2:y(v),stroke:"#E8E3D4","stroke-width":1}));
+    const t=svgEl("text",{x:pl-5,y:y(v)+3,"text-anchor":"end","font-size":9,fill:"#857D6D"});
+    t.textContent=v;svg.appendChild(t);
+  });
+  /* checkout area */
+  let p=`M ${x(0)} ${y(d.co[0])}`;
+  d.co.forEach((v,i)=>{if(i)p+=` L ${x(i)} ${y(v)}`;});
+  const line=p;
+  p+=` L ${x(HOURS.length-1)} ${y(0)} L ${x(0)} ${y(0)} Z`;
+  svg.appendChild(svgEl("path",{d:p,fill:"rgba(47,91,124,.16)"}));
+  svg.appendChild(svgEl("path",{d:line,fill:"none",stroke:"#2F5B7C","stroke-width":1.8}));
+  /* returns dashed line */
+  let q=`M ${x(0)} ${y(d.rt[0])}`;
+  d.rt.forEach((v,i)=>{if(i)q+=` L ${x(i)} ${y(v)}`;});
+  svg.appendChild(svgEl("path",{d:q,fill:"none",stroke:"#B3402A","stroke-width":1.5,"stroke-dasharray":"4 3"}));
+  /* baseline + hour labels */
+  svg.appendChild(svgEl("line",{x1:pl,x2:W-pr,y1:y(0),y2:y(0),stroke:"#24211B","stroke-width":1}));
+  HOURS.forEach((h,i)=>{
+    if(i%2)return;
+    const t=svgEl("text",{x:x(i),y:H-8,"text-anchor":"middle","font-size":9,fill:"#857D6D"});
+    t.textContent=h;svg.appendChild(t);
+  });
+  /* peak marker on checkouts */
+  const pk=d.co.indexOf(Math.max(...d.co));
+  svg.appendChild(svgEl("circle",{cx:x(pk),cy:y(d.co[pk]),r:3.4,fill:"#B3402A"}));
+  const pkT=svgEl("text",{x:x(pk),y:y(d.co[pk])-8,"text-anchor":"middle","font-size":9.5,fill:"#B3402A","font-weight":"700"});
+  pkT.textContent="peak "+d.co[pk];svg.appendChild(pkT);
+  const b=BRANCHES.find(x2=>x2.id===flowBranch);
+  $("#flowNote").innerHTML=`${b.name}: <b>${b.checkYest} checkouts</b> Thursday, peak at ${HOURS[pk]}. Solid blue is checkouts, dashed red is returns.`;
+}
+function renderTopTitles(){
+  const ol=$("#topTitles");ol.innerHTML="";
+  TOP_TITLES.forEach((t,i)=>{
+    const li=document.createElement("li");
+    li.innerHTML=`<span class="rk">${String(i+1).padStart(2,"0")}</span>`+
+      `<span class="ti"><b>${t.title}</b> <span class="au">by ${t.author}</span><span class="cn">${t.call}</span></span>`+
+      `<span class="ct">${t.ct} circs</span>`;
+    ol.appendChild(li);
+  });
+}
+
+/* ==================== view 2 · collections ==================== */
+function renderDewey(){
+  const wrap=$("#deweyRows");wrap.innerHTML="";
+  DEWEY.forEach((d,ci)=>{
+    const row=document.createElement("div");row.className="drow";
+    const spines=Math.max(4,Math.round(d.h/450));
+    const svg=svgEl("svg",{viewBox:"0 0 300 50",width:"100%",height:"46",role:"img","aria-label":d.code+" holdings, "+d.h+" volumes"});
+    let sx=2;
+    for(let i=0;i<spines;i++){
+      const hgt=24+(((i*7)+ci*3)%5)*4;
+      const w=6+((i*3+ci)%3);
+      const palette=["#C9B99B","#2F5B7C","#857D6D","#C9B99B","#2F5B7C","#B3402A"];
+      const fill=palette[(i+ci)%6];
+      svg.appendChild(svgEl("rect",{x:sx,y:44-hgt,width:w,height:hgt,fill:fill,opacity:(i+ci)%6===5?0.9:0.85}));
+      sx+=w+2;
+    }
+    svg.appendChild(svgEl("rect",{x:0,y:44,width:300,height:3,fill:"#8A7A5C"}));
+    row.innerHTML=`<div class="dc"><b>${d.code}s</b><span>${d.label}</span></div>`;
+    const shelf=document.createElement("div");shelf.appendChild(svg);row.appendChild(shelf);
+    const hn=document.createElement("div");hn.className="hn";hn.textContent=d.h.toLocaleString("en-US")+" vol";row.appendChild(hn);
+    const tn=document.createElement("div");tn.className="tn"+(d.turn<0.75?" low":"");
+    tn.innerHTML=d.turn.toFixed(2)+"<small>turnover</small>";row.appendChild(tn);
+    wrap.appendChild(row);
+  });
+}
+let weedSort={k:"last",dir:1};
+function renderWeeding(){
+  const tb=$("#weedTable tbody");tb.innerHTML="";
+  const rows=[...WEEDING].sort((a,b)=>{
+    const va=a[weedSort.k],vb=b[weedSort.k];
+    return (va<vb?-1:va>vb?1:0)*weedSort.dir;
+  });
+  rows.forEach(w=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="mono" style="color:var(--blue)">${w.call}</td><td>${w.title}</td>`+
+      `<td style="color:var(--muted)">${w.author}</td><td class="mono r">${w.added}</td>`+
+      `<td class="mono r">${w.circs}</td><td class="mono">${w.lastTxt}</td>`+
+      `<td><span class="cond-tag ${w.cond==="Worn"?"worn":""}">${w.cond}</span></td>`;
+    tb.appendChild(tr);
+  });
+  $$("#weedTable th.sortable").forEach(th=>{
+    th.querySelector(".dir").textContent=th.dataset.k===weedSort.k?(weedSort.dir===1?" ↑":" ↓"):"";
+  });
+}
+$$("#weedTable th.sortable").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const k=th.dataset.k;
+    if(weedSort.k===k)weedSort.dir*=-1;else weedSort={k,dir:1};
+    renderWeeding();
+  });
+});
+
+/* ==================== view 3 · branches ==================== */
+function renderCompare(){
+  const t=$("#cmpTable");
+  const head=`<thead><tr><th>Measure</th>${BRANCHES.map(b=>`<th class="r">${b.name}</th>`).join("")}</tr></thead>`;
+  const best=arr=>Math.max(...arr);
+  const rows=[
+    {label:"Hours today",sub:"Friday schedule",vals:BRANCHES.map(b=>b.hours),mono:true},
+    {label:"Door count",sub:"visits yesterday",vals:BRANCHES.map(b=>b.visits),hi:best(BRANCHES.map(b=>b.visits))},
+    {label:"Checkouts",sub:"yesterday, matches hourly flow",vals:BRANCHES.map(b=>b.checkYest),hi:best(BRANCHES.map(b=>b.checkYest))},
+    {label:"Computer sessions",sub:"yesterday, 60 min blocks",vals:BRANCHES.map(b=>b.computers),hi:best(BRANCHES.map(b=>b.computers))},
+    {label:"Program attendance",sub:"this week, Mon to Thu",vals:BRANCHES.map(b=>b.progWeek),hi:best(BRANCHES.map(b=>b.progWeek))}
+  ];
+  const body="<tbody>"+rows.map(r=>{
+    const tds=r.vals.map(v=>{
+      const isHi=r.hi!==undefined&&v===r.hi;
+      return `<td class="mono r ${isHi?"hi":""}">${typeof v==="number"?v.toLocaleString("en-US"):v}</td>`;
+    }).join("");
+    return `<tr><td>${r.label}<span class="sub">${r.sub}</span></td>${tds}</tr>`;
+  }).join("")+"</tbody>";
+  t.innerHTML=head+body;
+}
+function renderPlan(){
+  const svg=$("#planSvg");svg.innerHTML="";
+  ROOMS.forEach(r=>{
+    const ratio=r.cap?r.occ/r.cap:0;
+    const op=0.12+0.8*ratio;
+    svg.appendChild(svgEl("rect",{x:r.x,y:r.y,width:r.w,height:r.h,fill:"#C9B99B","fill-opacity":op.toFixed(2),stroke:"#8A7A5C","stroke-width":1.2}));
+    const name=svgEl("text",{x:r.x+8,y:r.y+16,"font-size":10,fill:"#24211B"});
+    name.textContent=r.name;svg.appendChild(name);
+    const ct=svgEl("text",{x:r.x+8,y:r.y+30,"font-size":11,fill:ratio>0.66?"#B3402A":"#857D6D","font-weight":"700"});
+    ct.textContent=r.occ+" / "+r.cap;svg.appendChild(ct);
+    if(r.note){
+      const n=svgEl("text",{x:r.x+8,y:r.y+44,"font-size":9,fill:"#B3402A"});
+      n.textContent=r.note;svg.appendChild(n);
+    }
+  });
+  /* entrance mark */
+  svg.appendChild(svgEl("rect",{x:460,y:250,width:50,height:40,fill:"none",stroke:"#8A7A5C","stroke-width":1.2,"stroke-dasharray":"4 3"}));
+  const ent=svgEl("text",{x:485,y:272,"text-anchor":"middle","font-size":9,fill:"#857D6D"});
+  ent.textContent="ENTRY";svg.appendChild(ent);
+  svg.appendChild(svgEl("line",{x1:485,y1:250,x2:485,y2:232,stroke:"#B3402A","stroke-width":1.5}));
+  svg.appendChild(svgEl("path",{d:"M 481 238 L 485 231 L 489 238",fill:"none",stroke:"#B3402A","stroke-width":1.5}));
+}
+function renderRoster(){
+  const tb=$("#rosterTable tbody");tb.innerHTML="";
+  ROSTER.forEach(r=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td style="font-weight:600">${r.br}</td><td>${r.post}</td><td>${r.who}</td>`+
+      `<td class="mono">${r.shift}</td><td style="color:var(--muted);font-size:12.5px">${r.note||"&middot;"}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* ==================== view 4 · holds ==================== */
+let openHold=-1;
+function estWait(h){return Math.ceil(h.holds/h.copies)*h.loanWk;}
+function renderHolds(){
+  const tb=$("#holdsTable tbody");tb.innerHTML="";
+  HOLDS.forEach((h,i)=>{
+    const tr=document.createElement("tr");
+    tr.className="hq"+(openHold===i?" open":"");
+    tr.setAttribute("tabindex","0");
+    tr.setAttribute("role","button");
+    tr.setAttribute("aria-expanded",openHold===i?"true":"false");
+    const ratio=(h.holds/h.copies).toFixed(1);
+    tr.innerHTML=`<td class="caret">${openHold===i?"[-]":"[+]"}</td>`+
+      `<td style="font-weight:600">${h.title}</td><td class="mono" style="color:var(--blue)">${h.call}</td>`+
+      `<td class="mono r">${h.copies}</td><td class="mono r">${h.holds}</td>`+
+      `<td class="mono r" style="${ratio>=4?"color:var(--stamp);font-weight:700":""}">${ratio}</td>`+
+      `<td class="mono r">about ${estWait(h)} wk</td>`;
+    const toggle=()=>{openHold=openHold===i?-1:i;renderHolds();};
+    tr.addEventListener("click",toggle);
+    tr.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();toggle();}});
+    tb.appendChild(tr);
+    if(openHold===i){
+      const dt=document.createElement("tr");dt.className="hq-detail";
+      const picks=Object.entries(h.split).map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join("");
+      dt.innerHTML=`<td colspan="7"><div class="hqd">`+
+        `<div><h4>Pickup branch</h4><ul>${picks}</ul></div>`+
+        `<div><h4>Copy status</h4><div class="mono" style="font-size:12px;line-height:1.7">${h.status}</div></div>`+
+        `<div><h4>Oldest hold placed</h4><div class="mono" style="font-size:13px;font-weight:700;color:var(--stamp)">${h.oldest}</div>`+
+        `<div style="font-size:11.5px;color:var(--muted);margin-top:3px">wait math: ceil(${h.holds} / ${h.copies}) x ${h.loanWk} wk loan</div></div>`+
+        (h.order?`<div class="hnote"><b>ON ORDER</b> ${h.order}</div>`:``)+
+        `</div></td>`;
+      tb.appendChild(dt);
+    }
+  });
+}
+function renderILL(){
+  const tb=$("#illTable tbody");tb.innerHTML="";
+  ILL.forEach(r=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td><span class="ill-dir ${r.dir==="BORROW"?"bor":"len"}">${r.dir==="BORROW"?"BORROWING":"LENDING"}</span></td>`+
+      `<td>${r.item}</td><td style="color:var(--muted)">${r.partner}</td>`+
+      `<td class="mono">${r.req}</td><td class="mono">${r.due}</td><td><span class="ill-st">${r.st}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+const ordered=new Set();
+function renderRequests(){
+  const ul=$("#reqList");ul.innerHTML="";
+  const maxV=Math.max(...REQUESTS.map(r=>r.votes));
+  REQUESTS.forEach((r,i)=>{
+    const li=document.createElement("li");
+    const w=Math.round(10+70*(r.votes/maxV));
+    li.innerHTML=`<div class="rt"><b>${r.title}</b> <span class="au">by ${r.author}</span><br>`+
+      `<span class="rmeta">${r.fmt} &middot; ${usd(r.price)} &middot; <span class="votebar" style="width:${w}px"></span><b>${r.votes}</b> votes</span></div>`;
+    const btn=document.createElement("button");
+    btn.className="order-btn";
+    if(ordered.has(i)){btn.textContent="ORDERED JUL 10";btn.disabled=true;}
+    else{
+      btn.textContent="ORDER";
+      btn.addEventListener("click",()=>{
+        ordered.add(i);renderRequests();
+        toast(`<b>ORDER PLACED</b> &middot; ${r.title}, 1 copy at ${usd(r.price)}, added to Monday's acquisitions list.`);
+      });
+    }
+    li.appendChild(btn);
+    ul.appendChild(li);
+  });
+}
+
+/* ==================== view 5 · programs ==================== */
+function renderWeek(){
+  const grid=$("#weekGrid");grid.innerHTML="";
+  const days=[["MON","JUL 06"],["TUE","JUL 07"],["WED","JUL 08"],["THU","JUL 09"],["FRI","JUL 10"],["SAT","JUL 11"]];
+  days.forEach(([d,date])=>{
+    const col=document.createElement("div");
+    col.className="daycol"+(d==="FRI"?" today":"");
+    col.innerHTML=`<div class="dhead"><span>${d}${d==="FRI"?" &middot; TODAY":""}</span><small>${date}</small></div>`;
+    const cards=document.createElement("div");cards.className="pcards";
+    PROGRAMS.filter(p=>p.day===d).forEach(p=>{
+      const c=document.createElement("div");
+      c.className="pcard "+(p.type==="story"?"story":p.type==="club"?"club":p.type==="maker"?"maker":"");
+      const tail=p.att>=0
+        ?`<b>${p.att}</b> of ${p.cap} attended`
+        :(p.reg>=p.cap?`<span class="full">FULL</span> &middot; ${p.reg} of ${p.cap} registered`:`<b>${p.reg}</b> of ${p.cap} registered`);
+      c.innerHTML=`<div class="pt">${p.time} &middot; ${p.br}</div><div class="pn">${p.name}</div>`+
+        `<div class="pw">${p.room} &middot; ${tail}</div>`;
+      cards.appendChild(c);
+    });
+    if(!PROGRAMS.some(p=>p.day===d)){
+      cards.innerHTML=`<div class="pcard" style="border-left-color:var(--rule);color:var(--muted)">No programs scheduled</div>`;
+    }
+    col.appendChild(cards);
+    grid.appendChild(col);
+  });
+}
+function renderAttendance(){
+  const svg=$("#attSvg");svg.innerHTML="";
+  const done=PROGRAMS.filter(p=>p.att>=0);
+  const W=560,rowH=30,padL=210,padR=52,top=10;
+  const maxCap=Math.max(...done.map(p=>p.cap));
+  const scale=(W-padL-padR)/maxCap;
+  done.forEach((p,i)=>{
+    const y=top+i*rowH;
+    const lbl=svgEl("text",{x:padL-10,y:y+13,"text-anchor":"end","font-size":10,fill:"#24211B"});
+    lbl.textContent=p.name;svg.appendChild(lbl);
+    const sub=svgEl("text",{x:padL-10,y:y+24,"text-anchor":"end","font-size":8.5,fill:"#857D6D"});
+    sub.textContent=p.br+" · "+p.day;svg.appendChild(sub);
+    /* capacity outline, attendance fill */
+    svg.appendChild(svgEl("rect",{x:padL,y:y+4,width:p.cap*scale,height:14,fill:"none",stroke:"#C9B99B","stroke-width":1.2}));
+    const full=p.att>=p.cap;
+    svg.appendChild(svgEl("rect",{x:padL,y:y+4,width:p.att*scale,height:14,fill:full?"#B3402A":"#2F5B7C",opacity:0.82}));
+    const num=svgEl("text",{x:padL+p.cap*scale+7,y:y+15,"font-size":10,fill:full?"#B3402A":"#857D6D","font-weight":full?"700":"400"});
+    num.textContent=p.att+"/"+p.cap;svg.appendChild(num);
+  });
+  const base=top+done.length*rowH+8;
+  const note=svgEl("text",{x:padL,y:base,"font-size":9,fill:"#857D6D"});
+  note.textContent="filled bar is attendance, open box is room capacity, red means full";
+  svg.appendChild(note);
+}
+function renderBookings(){
+  const tb=$("#bookTable tbody");tb.innerHTML="";
+  BOOKINGS.forEach(b=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td style="font-weight:600">${b.room}</td><td class="mono">${b.br}</td>`+
+      `<td class="mono">${b.time}</td><td style="color:var(--muted)">${b.who}</td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* ==================== boot ==================== */
+renderLedger();renderTallies();renderChips();renderFlow();renderTopTitles();
+renderDewey();renderWeeding();
+renderCompare();renderPlan();renderRoster();
+renderHolds();renderILL();renderRequests();
+renderWeek();renderAttendance();renderBookings();
+</script>
+</body>
+</html>

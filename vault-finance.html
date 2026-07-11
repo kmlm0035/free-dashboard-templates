@@ -1,0 +1,668 @@
+<!-- vault-finance: a free dashboard template from https://getdashboardtemplates.com (MIT licensed). Live preview: https://getdashboardtemplates.com/d/vault-finance -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vault · Finance Overview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --canvas:#F4F6F8;
+  --card:#FFFFFF;
+  --ink:#1B2230;
+  --muted:#66707E;
+  --faint:#97A0AE;
+  --line:#E6E9EE;
+  --navy:#1E3A5F;
+  --navy-soft:#E5EBF3;
+  --green:#188A54;
+  --green-soft:#E2F3EA;
+  --red:#CD3D3D;
+  --red-soft:#FAE8E8;
+  --gold:#B98416;
+  --gold-soft:#F9F0DB;
+  --blue:#2E6BC4;
+  --blue-soft:#E6EEFA;
+  --side:#141B26;
+  --side-ink:#C2C9D4;
+  --side-faint:#636E7E;
+  --side-active:#212B3A;
+  --shadow:0 1px 2px rgba(27,34,48,.05),0 4px 14px rgba(27,34,48,.05);
+  --ui:"Nunito Sans",-apple-system,"Segoe UI",sans-serif;
+}
+[data-theme="dark"]{
+  --canvas:#10151d;
+  --card:#181f2b;
+  --ink:#E7EAEF;
+  --muted:#99A2B1;
+  --faint:#6A7383;
+  --line:#252d3c;
+  --navy-soft:#1B2A40;
+  --green-soft:#123322;
+  --red-soft:#3A1616;
+  --gold-soft:#382A0C;
+  --blue-soft:#17263F;
+  --side:#0e131c;
+  --side-active:#1d2735;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 14px rgba(0,0,0,.25);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--canvas);color:var(--ink);font-family:var(--ui);font-size:14px;line-height:1.5;transition:background .2s,color .2s}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+::selection{background:rgba(46,107,196,.16)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.shell{display:flex;min-height:100vh}
+.side{width:248px;background:var(--side);color:var(--side-ink);flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.s-logo{display:flex;align-items:center;gap:11px;padding:20px 20px 18px}
+.s-logo .mark{width:36px;height:36px;border-radius:10px;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.s-logo b{font-size:17px;font-weight:900;color:#fff;display:block;line-height:1.1}
+.s-logo span{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--side-faint)}
+.s-sec{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--side-faint);padding:16px 20px 7px}
+.s-nav{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.s-item{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;color:var(--side-ink);font-weight:600;font-size:13.5px;text-align:left;width:100%;transition:background .15s,color .15s}
+.s-item svg{flex-shrink:0;opacity:.75}
+.s-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.s-item.act{background:var(--side-active);color:#fff;font-weight:800}
+.s-user{margin-top:auto;display:flex;align-items:center;gap:10px;padding:16px 20px;border-top:1px solid rgba(255,255,255,.07)}
+.s-user .av{width:34px;height:34px;border-radius:50%;background:#2A3548;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.s-user b{color:#fff;font-size:13px;font-weight:700;display:block;line-height:1.2}
+.s-user span{font-size:11.5px;color:var(--side-faint)}
+
+.main{flex:1;min-width:0}
+.top{background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:12px 26px;position:sticky;top:0;z-index:20}
+.search{display:flex;align-items:center;gap:9px;background:var(--canvas);border:1px solid var(--line);border-radius:9px;padding:8px 12px;width:300px;color:var(--faint)}
+.search input{border:none;background:none;outline:none;font-family:inherit;font-size:13.5px;color:var(--ink);width:100%}
+.search kbd{font-family:inherit;font-size:11px;color:var(--faint);border:1px solid var(--line);background:var(--card);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+.icon-btn{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative;transition:background .15s}
+.icon-btn:hover{background:var(--canvas)}
+.icon-btn .dot{position:absolute;top:8px;right:9px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--card)}
+.top .av{width:36px;height:36px;border-radius:50%;background:var(--gold-soft);color:var(--gold);font-size:12.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+.content{padding:24px 26px 60px;max-width:1460px}
+.crumb{font-size:13px;color:var(--faint);margin-bottom:4px}
+.crumb b{color:var(--ink);font-weight:700}
+.page-title{font-size:24px;font-weight:900;letter-spacing:-.01em;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+
+.row-a{display:grid;grid-template-columns:400px 1fr 1fr 1fr;gap:18px;align-items:stretch}
+/* credit card */
+.cc{background:linear-gradient(135deg,#16202E 0%,#1E3A5F 100%);border:none;color:#E7ECF3;padding:22px 24px;display:flex;flex-direction:column;min-height:212px;position:relative;overflow:hidden}
+.cc::after{content:"";position:absolute;right:-70px;top:-70px;width:210px;height:210px;border-radius:50%;background:rgba(255,255,255,.05)}
+.cc .cc-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;letter-spacing:.04em;color:#9FB2C8}
+.cc .num{font-size:23px;font-weight:800;letter-spacing:.22em;margin:22px 0 18px;font-variant-numeric:tabular-nums}
+.cc .cc-mid{display:flex;justify-content:space-between;font-size:12px;color:#9FB2C8}
+.cc .cc-mid b{display:block;font-size:14px;color:#E7ECF3;font-weight:800;letter-spacing:.02em;margin-top:2px}
+.cc .bal{margin-top:auto;padding-top:16px;font-size:12px;color:#9FB2C8}
+.cc .bal b{display:block;font-size:24px;font-weight:900;color:#fff;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:2px}
+.cc .eye{position:absolute;right:20px;bottom:20px;width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;color:#C7D3E2;transition:background .15s}
+.cc .eye:hover{background:rgba(255,255,255,.16)}
+/* metric cards */
+.metric{padding:18px 20px;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.metric h3{font-size:13.5px;font-weight:700;color:var(--muted)}
+.metric .val{font-size:26px;font-weight:900;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.metric .mrow{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.metric svg{flex-shrink:0}
+.trend{display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:800;margin-top:2px}
+.trend.up{color:var(--green)} .trend.down{color:var(--red)}
+.trend span{color:var(--faint);font-weight:600}
+
+.row-b{display:grid;grid-template-columns:1fr 400px;gap:18px;margin-top:18px}
+.row-b > .card{display:flex;flex-direction:column}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 0}
+.card-head h2{font-size:16.5px;font-weight:800}
+.card-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.leg{display:flex;gap:16px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.leg button{display:flex;align-items:center;gap:6px;transition:opacity .15s}
+.leg button.off{opacity:.35;text-decoration:line-through}
+.leg .sw{width:10px;height:10px;border-radius:3px}
+.chart-wrap{padding:10px 12px 8px;flex:1}
+.chart-wrap svg{display:block;width:100%;height:100%;min-height:280px}
+.axis{font-size:11px;fill:var(--faint);font-family:var(--ui)}
+
+.tx-list{padding:4px 22px 14px;display:flex;flex-direction:column;flex:1}
+.tx-row{display:flex;align-items:center;gap:13px;padding:11px 0;border-bottom:1px solid var(--line)}
+.tx-row:last-child{border-bottom:none}
+.tx-ic{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tx-row .nm b{display:block;font-size:13.5px;font-weight:800}
+.tx-row .nm span{font-size:12px;color:var(--faint)}
+.tx-row .amt{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums;font-size:14px}
+.amt.pos{color:var(--green)} .amt.neg{color:var(--red)}
+.btn-add{width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;transition:filter .15s;flex-shrink:0}
+.btn-add:hover{filter:brightness(1.12)}
+
+.row-c{display:grid;grid-template-columns:1fr 1fr 400px;gap:18px;margin-top:18px}
+.goals{padding:10px 22px 22px;display:flex;flex-direction:column;gap:16px}
+.goal .g-top{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700;margin-bottom:7px}
+.goal .g-top b{font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--canvas);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .5s ease}
+.goal .g-sub{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);margin-top:6px;font-variant-numeric:tabular-nums}
+
+.bills{padding:6px 22px 16px;display:flex;flex-direction:column}
+.bill{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.bill:last-child{border-bottom:none}
+.bill .cal{width:40px;border-radius:9px;border:1px solid var(--line);overflow:hidden;text-align:center;flex-shrink:0}
+.bill .cal .mo{background:var(--red-soft);color:var(--red);font-size:9px;font-weight:900;letter-spacing:.1em;padding:2px 0;text-transform:uppercase}
+.bill .cal .dy{font-size:15px;font-weight:900;padding:2px 0;font-variant-numeric:tabular-nums}
+.bill .nm b{display:block;font-size:13.5px;font-weight:800}
+.bill .nm span{font-size:12px;color:var(--faint)}
+.bill .amt{margin-left:auto;font-weight:900;font-variant-numeric:tabular-nums}
+.paybtn{font-size:12px;font-weight:800;border-radius:8px;padding:6px 12px;background:var(--navy-soft);color:var(--navy);transition:filter .15s}
+.paybtn:hover{filter:brightness(.95)}
+.paybtn.done{background:var(--green-soft);color:var(--green)}
+
+.toast{position:fixed;bottom:24px;right:24px;background:var(--ink);color:var(--card);font-size:13.5px;font-weight:700;border-radius:10px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s;pointer-events:none;z-index:50}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ------- views ------- */
+.view{display:none}
+.view.on{display:block}
+.vhead{margin-bottom:18px}
+.vhead h1{font-size:24px;font-weight:900;letter-spacing:-.01em}
+.vhead p{color:var(--muted);margin-top:2px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.grid-31{display:grid;grid-template-columns:1fr 400px;gap:18px;margin-top:18px;align-items:start}
+.acct-rows{padding:6px 22px 16px;display:flex;flex-direction:column}
+.ar{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.ar:last-child{border-bottom:none}
+.ar .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ar .nm b{display:block;font-size:13.5px;font-weight:800}
+.ar .nm span{font-size:12px;color:var(--faint)}
+.ar .bal{margin-left:auto;text-align:right}
+.ar .bal b{display:block;font-weight:900;font-variant-numeric:tabular-nums}
+.ar .bal span{font-size:11.5px;color:var(--faint)}
+.fchips{display:flex;gap:8px;padding:14px 22px 4px;flex-wrap:wrap}
+.fchip{font-size:12.5px;font-weight:800;border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--muted);transition:background .15s,color .15s}
+.fchip.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.cat{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px;background:var(--navy-soft);color:var(--navy)}
+.gauge{padding:20px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.gauge .gl{font-size:13.5px;font-weight:800}
+.gauge .gs{font-size:12px;color:var(--faint)}
+.scens{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.scen{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;transition:border-color .15s,background .15s;background:var(--card)}
+.scen:hover{border-color:var(--blue)}
+.scen.on{border-color:var(--blue);background:var(--blue-soft)}
+.scen b{display:block;font-size:14px;font-weight:900}
+.scen span{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.scen .sn{font-size:18px;font-weight:900;margin-top:7px;font-variant-numeric:tabular-nums}
+.khint{font-size:12px;color:var(--faint);margin-top:10px}
+@media(max-width:1180px){.grid-2,.grid-31{grid-template-columns:1fr}.scens{grid-template-columns:1fr}}
+@media(max-width:1280px){.row-a{grid-template-columns:1fr 1fr}.row-c{grid-template-columns:1fr 1fr}}
+@media(max-width:1080px){.row-b{grid-template-columns:1fr}.row-c{grid-template-columns:1fr}}
+@media(max-width:860px){.side{display:none}.search{width:auto;flex:1}.row-a{grid-template-columns:1fr}}
+@media(max-width:640px){.content{padding:16px 14px 50px}}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<aside class="side">
+  <div class="s-logo">
+    <span class="mark"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-width="1.7"><rect x="2" y="2" width="14" height="14" rx="3"/><circle cx="9" cy="9" r="3.2"/><path d="M9 7.2V9l1.3 1.3"/></svg></span>
+    <div><b>Vault</b><span>Finance</span></div>
+  </div>
+  <div class="s-sec">Money</div>
+  <nav class="s-nav">
+    <button class="s-item act" data-view="accounts"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3" width="13" height="10" rx="1.8"/><path d="M1.5 6.5h13"/></svg>Accounts</button>
+    <button class="s-item" data-view="cashflow"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 13.5V9M6 13.5V5.5M10 13.5V8M14 13.5V2.5"/></svg>Cashflow</button>
+    <button class="s-item" data-view="transactions"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 5h10M13 5l-3-3M13 5l-3 3M13 11H3M3 11l3-3M3 11l3 3"/></svg>Transactions</button>
+    <button class="s-item" data-view="planning"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 2"/></svg>Planning</button>
+  </nav>
+  <div class="s-user">
+    <span class="av">MB</span>
+    <div><b>Marcus Bell</b><span>Finance lead</span></div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <div class="search">
+      <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6.5" cy="6.5" r="5"/><path d="M10.5 10.5L14 14"/></svg>
+      <input type="text" placeholder="Search transactions, payees" aria-label="Search">
+      <kbd>Ctrl K</kbd>
+    </div>
+    <div class="top-right">
+      <button class="icon-btn" id="themeBtn" aria-label="Toggle dark mode"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14.5 10.5A6.5 6.5 0 016.5 2.5a6.5 6.5 0 108 8z"/></svg></button>
+      <button class="icon-btn" aria-label="Notifications"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8.5 2a4.5 4.5 0 00-4.5 4.5c0 3-1.5 4.5-1.5 4.5h12s-1.5-1.5-1.5-4.5A4.5 4.5 0 008.5 2z"/><path d="M7.2 14a1.5 1.5 0 002.6 0"/></svg><span class="dot"></span></button>
+      <span class="av">MB</span>
+    </div>
+  </header>
+
+  <main class="content">
+  <div class="view on" id="v-accounts">
+    <div class="crumb">Home / Dashboards / <b>Finance</b></div>
+    <h1 class="page-title">Finance</h1>
+
+    <div class="row-a" id="sec-cards">
+      <section class="card cc">
+        <div class="cc-top">Operating account
+          <svg width="30" height="22" viewBox="0 0 30 22" aria-hidden="true"><rect x="1" y="1" width="28" height="20" rx="4" fill="#DFA126" opacity=".9"/><path d="M1 8h11M1 14h11M18 8h11M18 14h11M12 4v14M18 4v14" stroke="#16202E" stroke-width="1.1" opacity=".55"/></svg>
+        </div>
+        <div class="num" id="ccNum">**** **** **** 8361</div>
+        <div class="cc-mid">
+          <span>Card holder<b>Marcus Bell</b></span>
+          <span>Expires<b>07 / 30</b></span>
+        </div>
+        <div class="bal">Total balance<b id="ccBal">$1,486,000</b></div>
+        <button class="eye" id="ccToggle" aria-label="Show or hide card number">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8s2.7-4.5 7-4.5S15 8 15 8s-2.7 4.5-7 4.5S1 8 1 8z"/><circle cx="8" cy="8" r="2"/></svg>
+        </button>
+      </section>
+
+      <section class="card metric">
+        <h3>Total income</h3>
+        <div class="mrow"><span class="val">$650K</span><svg id="mIncome" width="96" height="44" viewBox="0 0 96 44" aria-hidden="true"></svg></div>
+        <div class="trend up"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 9.5v-8M5.5 1.5L2 5M5.5 1.5L9 5"/></svg>+8.2% <span>this month</span></div>
+      </section>
+
+      <section class="card metric">
+        <h3>Total expenses</h3>
+        <div class="mrow"><span class="val">$350K</span><svg id="mExpense" width="96" height="44" viewBox="0 0 96 44" aria-hidden="true"></svg></div>
+        <div class="trend down"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 1.5v8M5.5 9.5L2 6M5.5 9.5L9 6"/></svg>+3.1% <span>this month</span></div>
+      </section>
+
+      <section class="card metric">
+        <h3>Net profit</h3>
+        <div class="mrow"><span class="val">$300K</span><svg id="mProfit" width="96" height="44" viewBox="0 0 96 44" aria-hidden="true"></svg></div>
+        <div class="trend up"><svg width="11" height="11" viewBox="0 0 11 11" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5.5 9.5v-8M5.5 1.5L2 5M5.5 1.5L9 5"/></svg>+5.4% <span>this month</span></div>
+      </section>
+    </div>
+
+    <div class="grid-31">
+      <section class="card" id="sec-tx">
+        <div class="card-head">
+          <div><h2>Recent transactions</h2><p>Operating account</p></div>
+          <button class="btn-add" id="btnAdd" aria-label="Add transaction"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 1v12M1 7h12"/></svg></button>
+        </div>
+        <div class="tx-list" id="txList"></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>All accounts</h2><p>Balances this morning</p></div></div>
+        <div class="acct-rows" id="acctRows"></div>
+      </section>
+    </div>
+  </div><!-- /v-accounts -->
+
+  <div class="view" id="v-cashflow">
+    <div class="vhead"><h1>Cashflow</h1><p>What came in, what went out, and how long the runway holds.</p></div>
+    <section class="card" id="sec-cash">
+      <div class="card-head">
+        <div><h2>Income vs expenses</h2><p>Monthly, thousands</p></div>
+        <div class="leg" id="cfLeg">
+          <button data-k="0"><span class="sw" style="background:#2E6BC4"></span>Income</button>
+          <button data-k="1"><span class="sw" style="background:#C9D4E4"></span>Expenses</button>
+        </div>
+      </div>
+      <div class="chart-wrap" style="flex:none"><svg id="cfChart" viewBox="0 0 760 290" preserveAspectRatio="none" role="img" aria-label="Cashflow bar chart"></svg></div>
+    </section>
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><div><h2>Net position by month</h2><p>Income minus expenses, filled where negative</p></div></div>
+        <div class="chart-wrap" style="flex:none"><svg id="netChart" viewBox="0 0 380 250" preserveAspectRatio="none" role="img" aria-label="Net cashflow line"></svg></div>
+      </section>
+      <section class="card gauge">
+        <svg id="runGauge" width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Runway gauge"></svg>
+        <div class="gl">14 months of runway</div>
+        <div class="gs">$1.49M cash against a $104K average monthly burn. Comfortable above the 12-month line.</div>
+      </section>
+    </div>
+  </div>
+
+  <div class="view" id="v-transactions">
+    <div class="vhead"><h1>Transactions</h1><p>The full ledger, filterable and searchable.</p></div>
+    <div class="grid-31" style="margin-top:0">
+      <section class="card">
+        <div class="fchips" id="lgChips"></div>
+        <div class="tbl-wrap" style="padding:0 0 4px">
+        <table aria-label="Ledger"><thead><tr><th>Date</th><th>Payee</th><th>Category</th><th style="text-align:right">Amount</th></tr></thead>
+        <tbody id="lgTable"></tbody></table>
+        </div>
+      </section>
+      <section class="card">
+        <div class="card-head"><div><h2>Outflow by category</h2><p>This month</p></div></div>
+        <div class="chart-wrap" style="flex:none"><svg id="lgCats" viewBox="0 0 360 250" preserveAspectRatio="none" role="img" aria-label="Outflow by category bars"></svg></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="view" id="v-planning">
+    <div class="vhead"><h1>Planning</h1><p>Budgets, reserves, and where the year lands under three scenarios.</p></div>
+    <section class="card">
+      <div class="card-head"><div><h2>Year-end cash projection</h2><p>Pick a scenario, the chart follows</p></div></div>
+      <div class="scens" style="margin:14px 22px 4px" id="scenCards"></div>
+      <div class="chart-wrap" style="flex:none"><svg id="scenChart" viewBox="0 0 760 250" preserveAspectRatio="none" role="img" aria-label="Cash projection line"></svg></div>
+    </section>
+    <div class="row-c" id="sec-plan" style="margin-top:18px">
+      <section class="card">
+        <div class="card-head"><div><h2>Budget health</h2><p>Spend against plan, this quarter</p></div></div>
+        <div class="goals" id="budget"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Savings targets</h2><p>Long-run reserves</p></div></div>
+        <div class="goals" id="savings"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><div><h2>Upcoming bills</h2><p>Due in the next 30 days</p></div></div>
+        <div class="bills" id="bills"></div>
+      </section>
+    </div>
+  </div><!-- /v-planning -->
+  </main>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------------- data ---------------- */
+const CF_INCOME  = [44,52,40,66,22,42,58,64,48,54,68,60];
+const CF_EXPENSE = [12,22,18,8,14,26,20,16,14,20,24,18];
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const TXS = [
+  {n:"Halcyon Software", d:"Annual license renewal", amt:-21000, ic:"out"},
+  {n:"Meridian Group", d:"Invoice #2204 settled", amt:184000, ic:"in"},
+  {n:"Fleet fuel program", d:"Monthly settlement", amt:-2610, ic:"out"},
+  {n:"Northwind Systems", d:"Invoice #2201 settled", amt:96500, ic:"in"},
+  {n:"Harbor Insurance", d:"Q3 premium", amt:-14800, ic:"out"},
+  {n:"Atlas Corporation", d:"Retainer, July", amt:42000, ic:"in"}
+];
+const BUDGET = [
+  {n:"Payroll", cur:212, tgt:230, c:"#2E6BC4"},
+  {n:"Marketing", cur:58, tgt:60, c:"#B98416"},
+  {n:"Infrastructure", cur:31, tgt:48, c:"#188A54"}
+];
+const SAVINGS = [
+  {n:"Tax reserve", cur:96, tgt:120, c:"#1E3A5F"},
+  {n:"Contingency fund", cur:250, tgt:300, c:"#188A54"},
+  {n:"Equipment refresh", cur:34, tgt:80, c:"#B98416"}
+];
+const BILLS = [
+  {mo:"Jul", dy:15, n:"Office lease", d:"Waterfront Plaza, Suite 900", amt:"$18,400"},
+  {mo:"Jul", dy:21, n:"Cloud hosting", d:"Usage-based, estimated", amt:"$6,120"},
+  {mo:"Jul", dy:28, n:"Payroll run", d:"38 employees", amt:"$106,000"},
+  {mo:"Aug", dy:1, n:"Insurance premium", d:"General liability", amt:"$4,950"}
+];
+const NEW_TXS = [
+  {n:"Crestline Media", d:"Invoice #2207 settled", amt:28750, ic:"in"},
+  {n:"Courier services", d:"Weekly settlement", amt:-830, ic:"out"},
+  {n:"Solstice Energy", d:"Invoice #2208 settled", amt:51200, ic:"in"}
+];
+
+/* ---------------- helpers ---------------- */
+const $ = s => document.querySelector(s);
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function money(v){
+  const a=Math.abs(v);
+  return (v<0?"-":"+")+"$"+a.toLocaleString("en-US");
+}
+function smoothPath(pts){
+  let d="M"+pts[0][0]+","+pts[0][1];
+  for(let i=0;i<pts.length-1;i++){
+    const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+    d+="C"+(p1[0]+(p2[0]-p0[0])/6).toFixed(1)+","+(p1[1]+(p2[1]-p0[1])/6).toFixed(1)+" "+(p2[0]-(p3[0]-p1[0])/6).toFixed(1)+","+(p2[1]-(p3[1]-p1[1])/6).toFixed(1)+" "+p2[0].toFixed(1)+","+p2[1].toFixed(1);
+  }
+  return d;
+}
+
+/* ---------------- metric minis ---------------- */
+(function(){
+  const inc=[5,5.6,5.2,6,5.7,6.4,6.2,6.9];
+  const pts=inc.map((v,i)=>[i*(96/7), 40-((v-4.8)/2.3)*32]);
+  const line=smoothPath(pts);
+  $("#mIncome").innerHTML=`<defs><linearGradient id="mi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#188A54" stop-opacity=".25"/><stop offset="1" stop-color="#188A54" stop-opacity="0"/></linearGradient></defs><path d="${line}L96,44L0,44Z" fill="url(#mi)"/><path d="${line}" fill="none" stroke="#188A54" stroke-width="2"/>`;
+  const exp=[4.2,4.6,4.3,4.9,4.5,5,4.7,5.2];
+  const pts2=exp.map((v,i)=>[i*(96/7), 40-((v-4)/1.4)*32]);
+  $("#mExpense").innerHTML=`<path d="${smoothPath(pts2)}" fill="none" stroke="#CD3D3D" stroke-width="2"/>`;
+  const bars=[3.2,4,3.5,4.4,4.1,4.9,4.6,5.4];
+  let g="";
+  bars.forEach((v,i)=>{ const bh=(v/5.4)*36; g+=`<rect x="${i*12+2}" y="${42-bh}" width="7" height="${bh}" rx="2" fill="#2E6BC4"/>`; });
+  $("#mProfit").innerHTML=g;
+})();
+
+/* ---------------- cashflow chart ---------------- */
+const cfOn=[true,true];
+function drawCF(){
+  const W=760,H=290,PL=40,PR=12,PT=14,PB=28;
+  const iw=W-PL-PR, ih=H-PT-PB;
+  const hi=80;
+  let g="";
+  for(let i=0;i<=4;i++){
+    const vy=PT+ih-(i/4)*ih;
+    g+=`<line x1="${PL}" y1="${vy}" x2="${W-PR}" y2="${vy}" stroke="var(--line)" stroke-dasharray="3 4"/>`;
+    g+=`<text class="axis" x="${PL-8}" y="${vy+4}" text-anchor="end">${Math.round(hi*i/4)}</text>`;
+  }
+  const slot=iw/12, bw=Math.min(15,slot*.28);
+  MONTHS.forEach((m,i)=>{
+    const cx=PL+slot*i+slot/2;
+    g+=`<text class="axis" x="${cx}" y="${H-8}" text-anchor="middle">${m}</text>`;
+    if(cfOn[0]){ const bh=CF_INCOME[i]/hi*ih; g+=`<rect x="${cx-bw-2}" y="${PT+ih-bh}" width="${bw}" height="${bh}" rx="3" fill="#2E6BC4"/>`; }
+    if(cfOn[1]){ const bh=CF_EXPENSE[i]/hi*ih; g+=`<rect x="${cx+2}" y="${PT+ih-bh}" width="${bw}" height="${bh}" rx="3" fill="#C9D4E4"/>`; }
+  });
+  $("#cfChart").innerHTML=g;
+}
+drawCF();
+$("#cfLeg").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  const k=Number(b.dataset.k);
+  cfOn[k]=!cfOn[k];
+  b.classList.toggle("off",!cfOn[k]);
+  drawCF();
+});
+
+/* ---------------- transactions ---------------- */
+const txs=[...TXS];
+function renderTx(){
+  $("#txList").innerHTML=txs.slice(0,6).map(t=>`<div class="tx-row">
+    <span class="tx-ic" style="background:${t.amt>=0?"var(--green-soft)":"var(--red-soft)"};color:${t.amt>=0?"var(--green)":"var(--red)"}">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8"><path d="${t.amt>=0?"M7 1v12M7 13l-4-4M7 13l4-4":"M7 13V1M7 1L3 5M7 1l4 4"}"/></svg>
+    </span>
+    <span class="nm"><b>${t.n}</b><span>${t.d}</span></span>
+    <span class="amt ${t.amt>=0?"pos":"neg"}">${money(t.amt)}</span>
+  </div>`).join("");
+}
+renderTx();
+let addIx=0;
+$("#btnAdd").addEventListener("click",()=>{
+  const t=NEW_TXS[addIx%NEW_TXS.length]; addIx++;
+  txs.unshift(t);
+  renderTx();
+  toast((t.amt>=0?"Received ":"Paid ")+"$"+Math.abs(t.amt).toLocaleString("en-US")+" · "+t.n);
+});
+
+/* ---------------- card number toggle ---------------- */
+let ccShown=false;
+$("#ccToggle").addEventListener("click",()=>{
+  ccShown=!ccShown;
+  $("#ccNum").textContent=ccShown?"5412 7534 0091 8361":"**** **** **** 8361";
+});
+
+/* ---------------- goals ---------------- */
+function renderGoals(el, list, unit){
+  el.innerHTML=list.map(g=>{
+    const pct=Math.min(100,Math.round(g.cur/g.tgt*100));
+    return `<div class="goal">
+      <div class="g-top"><span>${g.n}</span><b>${pct}%</b></div>
+      <div class="bar"><i style="width:${pct}%;background:${g.c}"></i></div>
+      <div class="g-sub"><span>$${g.cur}K spent</span><span>Plan: $${g.tgt}K</span></div>
+    </div>`;
+  }).join("");
+}
+renderGoals($("#budget"), BUDGET);
+$("#savings").innerHTML=SAVINGS.map(g=>{
+  const pct=Math.min(100,Math.round(g.cur/g.tgt*100));
+  return `<div class="goal">
+    <div class="g-top"><span>${g.n}</span><b>${pct}%</b></div>
+    <div class="bar"><i style="width:${pct}%;background:${g.c}"></i></div>
+    <div class="g-sub"><span>$${g.cur}K saved</span><span>Target: $${g.tgt}K</span></div>
+  </div>`;
+}).join("");
+
+/* ---------------- bills ---------------- */
+function renderBills(){
+  $("#bills").innerHTML=BILLS.map((b,i)=>`<div class="bill">
+    <span class="cal"><span class="mo">${b.mo}</span><span class="dy">${b.dy}</span></span>
+    <span class="nm"><b>${b.n}</b><span>${b.d}</span></span>
+    <span class="amt">${b.amt}</span>
+    <button class="paybtn ${b.paid?"done":""}" data-i="${i}">${b.paid?"Scheduled":"Schedule"}</button>
+  </div>`).join("");
+}
+renderBills();
+$("#bills").addEventListener("click",e=>{
+  const b=e.target.closest(".paybtn"); if(!b) return;
+  const bill=BILLS[Number(b.dataset.i)];
+  if(!bill.paid){ bill.paid=true; renderBills(); toast(bill.n+" payment scheduled"); }
+});
+
+/* ---------------- accounts view ---------------- */
+const ACCT_ROWS=[
+  ["Operating","Everyday payables and receipts","$1,486,000","primary","#2E6BC4"],
+  ["Tax reserve","Set aside quarterly, do not touch","$96,000","restricted","#B98416"],
+  ["Contingency","Six weeks of payroll, ring-fenced","$250,000","restricted","#188A54"],
+  ["Payroll clearing","Swept two days before each run","$12,400","auto-sweep","#64748B"]
+];
+$("#acctRows").innerHTML=ACCT_ROWS.map(a=>`<div class="ar">
+  <span class="ic" style="background:${a[4]}22;color:${a[4]}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1.5" y="3" width="13" height="10" rx="1.8"/><path d="M1.5 6.5h13"/></svg></span>
+  <span class="nm"><b>${a[0]}</b><span>${a[1]}</span></span>
+  <span class="bal"><b>${a[2]}</b><span>${a[3]}</span></span>
+</div>`).join("");
+
+/* ---------------- cashflow view ---------------- */
+function renderCashflow(){
+  drawCF();
+  const net=CF_INCOME.map((v,i)=>v-CF_EXPENSE[i]);
+  const W=380,H=250,PL=40,PB=28,PT=12,iw=W-PL-12,ih=H-PT-PB;
+  const lo=-10, hi=60;
+  const y=v=>PT+ih-((v-lo)/(hi-lo))*ih;
+  const x=i=>PL+i*(iw/(net.length-1));
+  let g="";
+  [-10,0,20,40,60].forEach(v=>{
+    g+=`<line x1="${PL}" y1="${y(v)}" x2="${W-12}" y2="${y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text class="axis" x="${PL-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  });
+  g+=`<line x1="${PL}" y1="${y(0)}" x2="${W-12}" y2="${y(0)}" stroke="var(--faint)"/>`;
+  let d="M"+x(0)+","+y(net[0]);
+  net.forEach((v,i)=>{ if(i) d+="L"+x(i)+","+y(v); });
+  g+=`<path d="${d}L${x(net.length-1)},${y(0)}L${x(0)},${y(0)}Z" fill="#2E6BC4" opacity=".14"/>`;
+  g+=`<path d="${d}" fill="none" stroke="#2E6BC4" stroke-width="2.2" stroke-linecap="round"/>`;
+  net.forEach((v,i)=>{
+    g+=`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${v<0?"#CD3D3D":"#2E6BC4"}"/>`;
+    if(i%2===0) g+=`<text class="axis" x="${x(i)}" y="${H-6}" text-anchor="middle">${MONTHS[i]}</text>`;
+  });
+  $("#netChart").innerHTML=g;
+  const R=58,C=75,circ=2*Math.PI*R,frac=14/24;
+  $("#runGauge").innerHTML=
+    `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="var(--canvas)" stroke-width="13"/>`+
+    `<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#188A54" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(circ*frac).toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 ${C} ${C})"/>`+
+    `<text x="${C}" y="${C+2}" text-anchor="middle" style="font:900 26px var(--ui);fill:var(--ink)">14</text>`+
+    `<text x="${C}" y="${C+20}" text-anchor="middle" style="font:600 11px var(--ui);fill:var(--muted)">months</text>`;
+}
+
+/* ---------------- transactions view ---------------- */
+const LEDGERX=[
+  ["Jun 28","Meridian Group","Client revenue",184000],
+  ["Jun 27","Halcyon Software","Software",-21000],
+  ["Jun 26","Fleet fuel program","Fleet",-2610],
+  ["Jun 25","Northwind Systems","Client revenue",96500],
+  ["Jun 24","Harbor Insurance","Insurance",-14800],
+  ["Jun 23","Atlas Corporation","Client revenue",42000],
+  ["Jun 21","Waterfront Plaza","Rent",-18400],
+  ["Jun 20","Cloud hosting","Infrastructure",-6120],
+  ["Jun 18","Courier services","Fleet",-830],
+  ["Jun 15","Payroll run","Payroll",-106000],
+  ["Jun 12","Crestline Media","Client revenue",28750],
+  ["Jun 10","Office fit-out, phase 2","Facilities",-9400]
+];
+let lgFilter="All";
+function renderLedger(){
+  const counts={All:LEDGERX.length,"Money in":LEDGERX.filter(t=>t[3]>0).length,"Money out":LEDGERX.filter(t=>t[3]<0).length};
+  $("#lgChips").innerHTML=["All","Money in","Money out"].map(k=>
+    `<button class="fchip ${lgFilter===k?"on":""}" data-f="${k}">${k} · ${counts[k]}</button>`).join("");
+  const rows=LEDGERX.filter(t=>lgFilter==="All"||(lgFilter==="Money in"?t[3]>0:t[3]<0));
+  $("#lgTable").innerHTML=rows.map(t=>`<tr>
+    <td style="color:var(--muted);white-space:nowrap">${t[0]}</td>
+    <td style="font-weight:700">${t[1]}</td>
+    <td><span class="cat">${t[2]}</span></td>
+    <td style="text-align:right;font-weight:900;color:${t[3]>0?"var(--green)":"var(--ink)"}">${money(t[3])}</td></tr>`).join("");
+  const cats={};
+  LEDGERX.filter(t=>t[3]<0).forEach(t=>cats[t[2]]=(cats[t[2]]||0)-t[3]);
+  const list=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const W=360,H=250,PL=104,PT=14,rowH=(H-PT-10)/list.length,max=list[0][1];
+  let g="";
+  list.forEach((c,i)=>{
+    const cy=PT+rowH*i+rowH/2;
+    const bw=(c[1]/max)*(W-PL-64);
+    g+=`<text class="axis" x="${PL-8}" y="${cy+4}" text-anchor="end">${c[0]}</text>`;
+    g+=`<rect x="${PL}" y="${cy-9}" width="${bw}" height="18" rx="5" fill="#1E3A5F" opacity="${.55+.45*c[1]/max}"/>`;
+    g+=`<text class="axis" x="${PL+bw+7}" y="${cy+4}" style="font-weight:700">$${(c[1]/1000).toFixed(1)}k</text>`;
+  });
+  $("#lgCats").innerHTML=g;
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("#lgChips .fchip"); if(!c) return;
+  lgFilter=c.dataset.f; renderLedger();
+});
+
+/* ---------------- planning view ---------------- */
+const SCEN={
+  conservative:{nm:"Conservative", sub:"Revenue flat, costs up 4%", end:"$1.31M", path:[1486,1462,1447,1421,1409,1384,1371,1352,1340,1328,1319,1310]},
+  base:{nm:"Base case", sub:"Current run rate holds", end:"$1.58M", path:[1486,1494,1489,1503,1512,1508,1523,1531,1540,1552,1567,1580]},
+  aggressive:{nm:"Expansion", sub:"Two hires, EU push, revenue +18%", end:"$1.42M", path:[1486,1451,1428,1415,1398,1392,1401,1394,1402,1408,1415,1421]}
+};
+let scenKey="base";
+function renderPlanning(){
+  $("#scenCards").innerHTML=Object.entries(SCEN).map(([k,s])=>
+    `<button class="scen ${k===scenKey?"on":""}" data-s="${k}"><b>${s.nm}</b><span>${s.sub}</span><span class="sn">${s.end}</span></button>`).join("");
+  const s=SCEN[scenKey];
+  const W=760,H=250,PL=52,PB=28,PT=14,iw=W-PL-16,ih=H-PT-PB;
+  const lo=1250, hi=1650;
+  const y=v=>PT+ih-((v-lo)/(hi-lo))*ih;
+  const x=i=>PL+i*(iw/(s.path.length-1));
+  let g="";
+  for(let i=0;i<=4;i++){
+    const v=lo+(hi-lo)*i/4, vy=y(v);
+    g+=`<line x1="${PL}" y1="${vy}" x2="${W-16}" y2="${vy}" stroke="var(--line)" stroke-dasharray="3 4"/><text class="axis" x="${PL-8}" y="${vy+4}" text-anchor="end">$${(v/1000).toFixed(2)}M</text>`;
+  }
+  g+=`<line x1="${PL}" y1="${y(1300)}" x2="${W-16}" y2="${y(1300)}" stroke="var(--red)" stroke-dasharray="6 4" opacity=".6"/><text class="axis" x="${W-16}" y="${y(1300)-6}" text-anchor="end" style="fill:var(--red);font-weight:700">board floor $1.30M</text>`;
+  let d="M"+x(0)+","+y(s.path[0]);
+  s.path.forEach((v,i)=>{ if(i) d+="L"+x(i)+","+y(v); });
+  g+=`<path d="${d}" fill="none" stroke="#2E6BC4" stroke-width="2.4" stroke-linecap="round"/>`;
+  s.path.forEach((v,i)=>{ g+=`<text class="axis" x="${x(i)}" y="${H-6}" text-anchor="middle">${MONTHS[i]}</text>`; });
+  g+=`<circle cx="${x(11)}" cy="${y(s.path[11])}" r="4.5" fill="#2E6BC4" stroke="var(--card)" stroke-width="2"/>`;
+  $("#scenChart").innerHTML=g;
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest("#scenCards .scen"); if(!c) return;
+  scenKey=c.dataset.s; renderPlanning();
+  toast(SCEN[scenKey].nm+" scenario, year ends at "+SCEN[scenKey].end);
+});
+
+/* ---------------- view router ---------------- */
+const RENDER={cashflow:renderCashflow, transactions:renderLedger, planning:renderPlanning};
+function show(v){
+  if(!document.getElementById("v-"+v)) v="accounts";
+  document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
+  document.querySelectorAll(".s-item").forEach(b=>b.classList.toggle("act",b.dataset.view===v));
+  if(RENDER[v]) RENDER[v]();
+  window.scrollTo(0,0);
+  if(location.hash!=="#"+v) history.replaceState(null,"","#"+v);
+}
+document.querySelectorAll(".s-item").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+if(location.hash.length>1) show(location.hash.slice(1));
+$("#themeBtn").addEventListener("click",()=>{
+  const d=document.body.getAttribute("data-theme")==="dark";
+  document.body.setAttribute("data-theme",d?"light":"dark");
+  toast(d?"Light mode on":"Dark mode on");
+});
+</script>
+</body>
+</html>

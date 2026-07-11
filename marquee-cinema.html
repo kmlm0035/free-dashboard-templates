@@ -1,0 +1,955 @@
+<!-- marquee-cinema: a free dashboard template from https://getdashboardtemplates.com (MIT licensed). Live preview: https://getdashboardtemplates.com/d/marquee-cinema -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Marquee &middot; House Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#141010;
+  --panel:#1E1715;
+  --line:#382E29;
+  --text:#F2E8D5;
+  --muted:#A08F7D;
+  --gold:#D9A441;
+  --crimson:#9E3030;
+  --sage:#7D9B76;
+  --disp:"Fraunces",serif;
+  --ui:"Public Sans",sans-serif;
+  --mono:"Spline Sans Mono",monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--page);color:var(--text);font-family:var(--ui);font-size:14px;line-height:1.5}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;font-size:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:3px}
+::selection{background:rgba(217,164,68,.3);color:var(--text)}
+svg text{font-family:var(--mono)}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* ============ masthead: the marquee itself ============ */
+.masthead{border-bottom:4px double rgba(217,164,68,.5);background:linear-gradient(180deg,#191312 0%,var(--page) 100%)}
+.mast-in{max-width:1360px;margin:0 auto;padding:22px 28px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px}
+.mast-side{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);line-height:2}
+.mast-side.r{text-align:right}
+.mast-side b{color:var(--text);font-weight:500}
+.mast-c{text-align:center}
+.mast-c .rule{height:0;border-top:4px double rgba(217,164,68,.45);margin:0 auto;width:min(420px,100%)}
+.mast-c h1{font-family:var(--disp);font-optical-sizing:auto;font-weight:600;font-size:clamp(30px,4vw,44px);letter-spacing:.42em;text-indent:.42em;color:var(--gold);margin:8px 0 4px}
+.mast-c .tonight{font-family:var(--mono);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--text);margin-bottom:10px}
+.mast-c .tonight span{color:var(--muted)}
+
+/* ============ tab strip ============ */
+.tabs{border-bottom:1px solid var(--line);background:var(--page);position:sticky;top:0;z-index:40}
+.tabs-in{max-width:1360px;margin:0 auto;padding:0 28px;display:flex;gap:4px;overflow-x:auto}
+.tab{font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:13px 18px 11px;border-bottom:2px solid transparent;white-space:nowrap;transition:color .15s,border-color .15s}
+.tab:hover{color:var(--text)}
+.tab.on{color:var(--gold);border-bottom-color:var(--gold)}
+.tab small{display:block;font-size:9px;letter-spacing:.08em;color:var(--muted);text-transform:none;margin-top:1px}
+
+/* ============ page frame ============ */
+.wrap{max-width:1360px;margin:0 auto;padding:30px 28px 70px}
+.view{display:none}
+.view.on{display:block}
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.vhead h2{font-family:var(--disp);font-size:26px;font-weight:600}
+.vhead .lede{font-size:13px;color:var(--muted);max-width:460px}
+.vhead .lede b{color:var(--text);font-weight:500;font-family:var(--mono)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.c-head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.c-head h3{font-family:var(--disp);font-size:15px;font-weight:600}
+.c-head .note{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-align:right}
+.c-body{padding:16px}
+.btn{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;padding:9px 16px;border:1px solid var(--gold);color:var(--gold);border-radius:4px;transition:background .15s,color .15s}
+.btn:hover{background:var(--gold);color:var(--page)}
+
+/* ============ view 1: letterboard hero ============ */
+.board{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-bottom:16px;background:#191312}
+.board-title{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.board-title h3{font-family:var(--disp);font-size:17px;font-weight:600;letter-spacing:.04em}
+.board-row{display:grid;grid-template-columns:170px 1fr;border-top:1px solid var(--line)}
+.board-row:first-of-type{border-top:none}
+.plate{padding:16px 18px;border-right:1px solid var(--line);background:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px),#1A1412}
+.plate .pn{font-family:var(--disp);font-size:16px;font-weight:600}
+.plate .ps{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.1em;margin-top:3px}
+.plate .po{font-family:var(--mono);font-size:11px;margin-top:12px;color:var(--gold)}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 2px,transparent 2px 9px)}
+.tile{position:relative;padding:15px 16px 14px;border-left:1px solid var(--line);min-height:118px;display:flex;flex-direction:column;gap:5px}
+.tile:first-child{border-left:none}
+.tile .t-time{font-family:var(--mono);font-size:12px;color:var(--gold);letter-spacing:.06em}
+.tile .t-film{font-family:var(--disp);font-size:15.5px;font-weight:600;line-height:1.25;letter-spacing:.02em}
+.tile .t-meta{display:flex;gap:8px;align-items:center;margin-top:auto}
+.rate{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;border:1px solid var(--line);color:var(--muted);padding:1px 6px;border-radius:2px}
+.tile .t-fill{flex:1;height:6px;background:rgba(56,46,41,.7);border-radius:3px;position:relative;overflow:hidden}
+.tile .t-fill i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);border-radius:3px}
+.tile.hot .t-fill i{background:var(--sage)}
+.tile .t-num{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.tile.soldout .t-fill i{background:var(--crimson)}
+.stamp{position:absolute;top:12px;right:10px;transform:rotate(-7deg);font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--crimson);border:2px solid var(--crimson);border-radius:2px;padding:3px 8px 2px;background:rgba(20,16,16,.55)}
+.bo-row{display:grid;grid-template-columns:1.2fr 1fr 1.2fr;gap:14px;align-items:stretch}
+.split-legend{display:flex;gap:20px;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+.split-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.occ-screen{margin-top:14px}
+.occ-screen:first-child{margin-top:0}
+.occ-lab{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}
+.occ-lab .mono{color:var(--muted);font-size:11px}
+.blocks{display:flex;flex-wrap:wrap;gap:3px}
+.blocks i{width:12px;height:12px;border-radius:2px;background:rgba(56,46,41,.8)}
+.blocks i.f{background:var(--gold)}
+.blocks i.h{background:linear-gradient(90deg,var(--gold) 0 50%,rgba(56,46,41,.8) 50% 100%)}
+.gross-big{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:38px;font-weight:600;line-height:1.1}
+.gross-big small{font-size:14px;color:var(--muted);font-weight:400}
+.gross-note{font-size:12px;color:var(--muted);margin:4px 0 14px}
+.gross-note b{color:var(--sage);font-family:var(--mono);font-weight:500}
+.week-behind{margin-top:14px}
+.wb-foot{border-top:1px solid var(--line);padding:10px 16px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.wb-foot b{color:var(--text);font-weight:500}
+
+/* ============ view 2: programming calendar ============ */
+.cal{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--line)}
+.cal-hd{display:grid;grid-template-columns:150px 1fr;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cal-days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:10px 14px}
+.cal-days span{text-align:center}
+.cal-days span.dark{color:var(--crimson)}
+.cal-days b{display:block;color:var(--text);font-weight:500;font-size:12px}
+.cal-days span.dark b{color:var(--crimson)}
+.scr-lab{padding:16px 16px;border-right:1px solid var(--line)}
+.scr-lab .pn{font-family:var(--disp);font-weight:600;font-size:15px}
+.scr-lab .ps{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px}
+.lanes{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.lane{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;position:relative}
+.lane .darkcell{grid-column:1/2;border:1px dashed rgba(158,48,48,.45);border-radius:3px;min-height:46px;background:repeating-linear-gradient(-45deg,transparent 0 6px,rgba(158,48,48,.08) 6px 9px)}
+.run{border:1px solid var(--line);border-left:3px solid var(--muted);border-radius:3px;background:#241B18;padding:7px 10px;min-height:46px}
+.run .rf{font-family:var(--disp);font-size:13px;font-weight:600;line-height:1.25}
+.run .rt{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;margin-top:3px;color:var(--muted)}
+.run.opens{border-left-color:var(--gold)} .run.opens .rt{color:var(--gold)}
+.run.finalwk{border-left-color:var(--crimson)} .run.finalwk .rt{color:var(--crimson)}
+.run.holdover{border-left-color:var(--sage)} .run.holdover .rt{color:var(--sage)}
+.run.member{border-left-color:var(--gold);background:rgba(217,164,68,.07)}
+.run.member .rt{color:var(--gold)}
+.terms-wrap{margin-top:16px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:500;white-space:nowrap}
+th.sortable{cursor:pointer;user-select:none}
+th.sortable:hover{color:var(--text)}
+th .arr{font-size:9px;color:var(--gold)}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:baseline}
+tr:last-child td{border-bottom:none}
+td.num{font-family:var(--mono);font-variant-numeric:tabular-nums;text-align:right}
+th.num{text-align:right}
+.pct-cell{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.pct-bar{width:64px;height:5px;background:rgba(56,46,41,.8);border-radius:2px;overflow:hidden}
+.pct-bar i{display:block;height:100%;background:var(--gold)}
+
+/* ============ view 3: auditoriums ============ */
+.aud-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+.chips{display:flex;flex-wrap:wrap;gap:7px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.chip{font-family:var(--mono);font-size:11px;padding:7px 11px;border:1px solid var(--line);border-radius:4px;color:var(--muted);transition:border-color .15s,color .15s;text-align:left;line-height:1.4}
+.chip b{display:block;color:var(--text);font-weight:500;font-size:11.5px}
+.chip:hover{border-color:var(--muted)}
+.chip.sel{border-color:var(--gold);color:var(--gold);background:rgba(217,164,68,.06)}
+.chip.sel b{color:var(--gold)}
+.chip.full{color:var(--crimson)}
+.seatmap-body{padding:18px 16px 10px;text-align:center}
+.seatmap-body svg{max-width:430px;width:100%}
+.seat-legend{display:flex;justify-content:center;gap:22px;font-family:var(--mono);font-size:10.5px;color:var(--muted);padding:6px 0 14px;flex-wrap:wrap}
+.seat-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.seat-status{border-top:1px solid var(--line);padding:11px 16px;font-family:var(--mono);font-size:11.5px;color:var(--muted);min-height:40px}
+.seat-status b{color:var(--gold);font-weight:500}
+.ledger{list-style:none}
+.ledger li{padding:12px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:60px 1fr;gap:12px;font-size:12.5px}
+.ledger li:first-child{border-top:none}
+.ledger .ld{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.ledger .lh{display:flex;gap:8px;align-items:baseline;margin-bottom:2px}
+.ledger .lscr{font-weight:600;font-size:12.5px}
+.ledger .lsys{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px;border:1px solid var(--line);border-radius:2px;color:var(--muted)}
+.ledger .lsys.hvac{color:var(--sage);border-color:rgba(125,155,118,.5)}
+.ledger .lsys.proj{color:var(--gold);border-color:rgba(217,164,68,.5)}
+.ledger .ln{color:var(--muted);line-height:1.55}
+
+/* ============ view 4: concessions ============ */
+.con-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:14px;align-items:start;margin-bottom:14px}
+.percap-hero{padding:20px 18px 8px}
+.percap-hero .big{font-family:var(--mono);font-size:36px;font-weight:600}
+.percap-hero .big small{font-size:13px;color:var(--muted);font-weight:400}
+.percap-hero .sub{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.percap-hero .sub b{font-family:var(--mono);color:var(--text);font-weight:500}
+.low-flag{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--crimson);border:1px solid var(--crimson);border-radius:2px;padding:1px 6px;white-space:nowrap}
+.ok-flag{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+
+/* ============ view 5: membership ============ */
+.mem-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:14px;align-items:start;margin-bottom:14px}
+.tier-row{display:grid;grid-template-columns:130px 1fr auto;gap:14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.tier-row:first-child{border-top:none}
+.tier-row .tn{font-family:var(--disp);font-weight:600;font-size:14.5px}
+.tier-row .td{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:2px}
+.tier-strip{height:10px;background:rgba(56,46,41,.7);border-radius:3px;overflow:hidden}
+.tier-strip i{display:block;height:100%;background:var(--gold)}
+.tier-row .tc{font-family:var(--mono);font-size:15px;text-align:right}
+.tier-row .tc small{display:block;font-size:10px;color:var(--muted)}
+.mem-total{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.mem-total b{color:var(--text);font-weight:500}
+.st{font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;padding:2px 7px;border-radius:2px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st.paid{color:var(--sage);border-color:rgba(125,155,118,.55)}
+.st.due{color:var(--gold);border-color:rgba(217,164,68,.55)}
+.st.lapsed{color:var(--crimson);border-color:rgba(158,48,48,.55)}
+.rsvp-foot{border-top:1px solid var(--line);padding:11px 16px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rsvp-foot b{color:var(--gold);font-weight:500}
+
+/* ============ colophon ============ */
+.colophon{border-top:4px double rgba(217,164,68,.35)}
+.colo-in{max-width:1360px;margin:0 auto;padding:16px 28px 22px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--muted)}
+
+/* ============ toast ============ */
+.toast{position:fixed;right:24px;bottom:24px;background:var(--panel);border:1px solid var(--gold);border-left:4px solid var(--gold);border-radius:4px;padding:13px 18px;font-family:var(--mono);font-size:12.5px;box-shadow:0 14px 42px rgba(0,0,0,.55);opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none;z-index:80;max-width:360px}
+.toast.show{opacity:1;transform:translateY(0)}
+
+/* ============ responsive ============ */
+@media (max-width:1280px){
+  .bo-row{grid-template-columns:1fr 1fr}
+  .slots{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:1100px){
+  .mast-in{grid-template-columns:1fr;gap:8px;text-align:center}
+  .mast-side,.mast-side.r{text-align:center}
+  .bo-row,.aud-grid,.con-grid,.mem-grid{grid-template-columns:1fr}
+  .board-row{grid-template-columns:1fr}
+  .plate{border-right:none;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:baseline}
+  .plate .po{margin-top:0;margin-left:auto}
+  .cal,.cal-hd{grid-template-columns:110px 1fr}
+}
+@media (max-width:760px){
+  .wrap{padding:22px 14px 60px}
+  .slots{grid-template-columns:1fr}
+  .tile{border-left:none;border-top:1px solid var(--line)}
+  .tile:first-child{border-top:none}
+  .cal,.cal-hd{grid-template-columns:1fr}
+  .scr-lab{border-right:none;border-bottom:1px solid var(--line);padding:12px 16px}
+  .cal-hd .tag{display:none}
+  .tier-row{grid-template-columns:1fr auto}
+  .tier-strip{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= MASTHEAD ================= -->
+<header class="masthead">
+  <div class="mast-in">
+    <div class="mast-side">Est. 1937 &middot; Fairmount Ave<br><b>Three screens, 426 seats</b></div>
+    <div class="mast-c">
+      <div class="rule"></div>
+      <h1>MARQUEE</h1>
+      <div class="tonight">Tuesday, July 14, 2026 <span>&middot;</span> house opens 4:00 PM <span>&middot;</span> last seating 9:50</div>
+      <div class="rule"></div>
+    </div>
+    <div class="mast-side r">General manager console<br><b>Week 29 &middot; planning book</b></div>
+  </div>
+</header>
+
+<!-- ================= TAB STRIP ================= -->
+<nav class="tabs" aria-label="Console sections">
+  <div class="tabs-in" id="tabStrip">
+    <button class="tab on" data-v="boxoffice">Box Office<small>tonight, 9 shows</small></button>
+    <button class="tab" data-v="programming">Programming<small>week of Jul 13</small></button>
+    <button class="tab" data-v="auditoriums">Auditoriums<small>seat maps, notes</small></button>
+    <button class="tab" data-v="concessions">Concessions<small>per-cap and stock</small></button>
+    <button class="tab" data-v="membership">Membership<small>641 members</small></button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ VIEW 1: BOX OFFICE ============ -->
+<section class="view on" id="boxoffice">
+  <div class="vhead">
+    <div>
+      <div class="tag">Tuesday night &middot; all three houses</div>
+      <h2>Box Office</h2>
+    </div>
+    <button class="btn" id="postBtn">Post tonight's grosses</button>
+  </div>
+
+  <div class="board">
+    <div class="board-title">
+      <h3>Tonight at the Marquee</h3>
+      <span class="tag" id="boardNote"></span>
+    </div>
+    <div id="boardRows"></div>
+  </div>
+
+  <div class="bo-row">
+    <div class="card">
+      <div class="c-head"><h3>Tonight against a typical Tuesday</h3><span class="note">gross, all houses</span></div>
+      <div class="c-body">
+        <div class="gross-big mono" id="grossBig"></div>
+        <div class="gross-note" id="grossNote"></div>
+        <svg id="tueSvg" viewBox="0 0 380 96" width="100%" role="img" aria-label="Tonight's gross compared with a typical Tuesday"></svg>
+      </div>
+    </div>
+    <div class="card">
+      <div class="c-head"><h3>Walk-ups and advance</h3><span class="note" id="splitNote"></span></div>
+      <div class="c-body">
+        <svg id="splitSvg" viewBox="0 0 380 62" width="100%" role="img" aria-label="Advance sales versus walk-up sales"></svg>
+        <div class="split-legend" id="splitLegend"></div>
+        <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.6">Advance holds strong on Vespers and the member screening. Walk-up trade is carrying the matinees, keep the box staffed through 5:30.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="c-head"><h3>Occupancy by house</h3><span class="note">each block is 10 seats, 3 turns</span></div>
+      <div class="c-body" id="occBody"></div>
+    </div>
+  </div>
+
+  <div class="card week-behind">
+    <div class="c-head"><h3>The week behind, nightly gross</h3><span class="note">seven nights through tonight &middot; Monday is dark</span></div>
+    <div class="c-body" style="padding:14px 16px 6px">
+      <svg id="weekSvg" viewBox="0 0 760 170" width="100%" role="img" aria-label="Nightly gross for the last seven nights"></svg>
+    </div>
+    <div class="wb-foot" id="weekFoot"></div>
+  </div>
+</section>
+
+<!-- ============ VIEW 2: PROGRAMMING ============ -->
+<section class="view" id="programming">
+  <div class="vhead">
+    <div>
+      <div class="tag">Week of July 13 to 19 &middot; dark Monday</div>
+      <h2>Programming</h2>
+    </div>
+    <div class="lede">The Cartographer's Daughter opens Friday on the Rialto. Salt on the Orchard Road moves houses to the Annex the same day. Night Swim is in its <b>final week</b> at the Bijou.</div>
+  </div>
+
+  <div class="card" style="overflow:hidden">
+    <div class="c-head"><h3>Booking calendar</h3><span class="note">bars span played days &middot; Monday is dark</span></div>
+    <div class="cal-hd"><span class="tag" style="padding:10px 16px">House</span><div class="cal-days" id="calDays"></div></div>
+    <div id="calBody"></div>
+  </div>
+
+  <div class="card terms-wrap">
+    <div class="c-head"><h3>Distributor terms</h3><span class="note">click a column to sort &middot; rental is the distributor share</span></div>
+    <table id="termsTable">
+      <thead><tr>
+        <th class="sortable" data-key="film">Film <span class="arr"></span></th>
+        <th class="sortable" data-key="dist">Distributor <span class="arr"></span></th>
+        <th class="sortable num" data-key="week">Week <span class="arr"></span></th>
+        <th class="sortable num" data-key="rental">Rental % <span class="arr"></span></th>
+        <th class="sortable num" data-key="wkGross">Gross this week <span class="arr"></span></th>
+        <th>Terms note</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ VIEW 3: AUDITORIUMS ============ -->
+<section class="view" id="auditoriums">
+  <div class="vhead">
+    <div>
+      <div class="tag">Seat state by showtime &middot; tonight</div>
+      <h2>Auditoriums</h2>
+    </div>
+    <div class="lede">Pick a showtime to load its house. Holds are seats pulled by the box for sightline or maintenance reasons, they do not count as sold.</div>
+  </div>
+
+  <div class="aud-grid">
+    <div class="card">
+      <div class="chips" id="showChips" role="group" aria-label="Tonight's showtimes"></div>
+      <div class="seatmap-body">
+        <svg id="seatSvg" role="img" aria-label="Seat map for the selected showtime"></svg>
+      </div>
+      <div class="seat-legend">
+        <span><i style="background:var(--gold)"></i>Sold</span>
+        <span><i style="background:var(--crimson)"></i>House hold</span>
+        <span><i style="background:none;border:1.5px solid var(--muted)"></i>Open</span>
+      </div>
+      <div class="seat-status" id="seatStatus"></div>
+    </div>
+    <div class="card">
+      <div class="c-head"><h3>Projection and HVAC ledger</h3><span class="note">running notes, newest first</span></div>
+      <div class="c-body"><ul class="ledger" id="notesLedger"></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 4: CONCESSIONS ============ -->
+<section class="view" id="concessions">
+  <div class="vhead">
+    <div>
+      <div class="tag">Stand and bar &middot; tonight's trade</div>
+      <h2>Concessions</h2>
+    </div>
+    <div class="lede">Per-cap is stand revenue divided by admissions. The house target is <b>$5.25</b>. Bar is the soft spot, the old fashioned special has not moved it yet.</div>
+  </div>
+
+  <div class="con-grid">
+    <div class="card">
+      <div class="percap-hero">
+        <div class="tag">Per-cap tonight</div>
+        <div class="big mono" id="percapBig"></div>
+        <div class="sub" id="percapSub"></div>
+      </div>
+      <div class="c-body" style="padding-top:4px">
+        <svg id="conSvg" viewBox="0 0 420 210" width="100%" role="img" aria-label="Per-cap by category with targets"></svg>
+      </div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <div class="c-head"><h3>Item margins and stock</h3><span class="note">par is the reorder floor</span></div>
+      <table id="itemTable">
+        <thead><tr><th>Item</th><th>Category</th><th class="num">Price</th><th class="num">Cost</th><th class="num">Margin</th><th class="num">On hand / par</th><th>Stock</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW 5: MEMBERSHIP ============ -->
+<section class="view" id="membership">
+  <div class="vhead">
+    <div>
+      <div class="tag">Marquee members &middot; three tiers</div>
+      <h2>Membership</h2>
+    </div>
+    <div class="lede">Renewals land on join anniversaries. Tonight's Lantern Reel screening in the Annex is member-only and fully claimed, the waitlist gets released seats at 7:15.</div>
+  </div>
+
+  <div class="mem-grid">
+    <div class="card">
+      <div class="c-head"><h3>Members by tier</h3><span class="note">strip scales to tier count</span></div>
+      <div class="c-body" id="tierBody"></div>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <div class="c-head"><h3>Renewal ledger, July</h3><span class="note">anniversaries this month</span></div>
+      <table id="renewTable">
+        <thead><tr><th>Member</th><th>Tier</th><th class="num">Member since</th><th class="num">Renewal date</th><th class="num">Dues</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="overflow-x:auto">
+    <div class="c-head"><h3>The Lantern Reel &middot; member screening RSVP</h3><span class="note">tonight 7:30, the Annex, 66 seats</span></div>
+    <table id="rsvpTable">
+      <thead><tr><th>Reservation</th><th>Tier</th><th class="num">Party</th><th class="num">Claimed</th><th>Note</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="rsvp-foot" id="rsvpFoot"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="colophon">
+  <div class="colo-in">
+    <span>The Marquee &middot; 1214 Fairmount Ave &middot; box office 555-0141</span>
+    <span>Night report closes 12:30 AM &middot; all figures USD &middot; console figures reconcile to the till at close</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ================= data ================= */
+const SCREENS=[
+  {id:"rialto",name:"The Rialto",seats:212,rows:[12,14,14,16,16,16,16,16,16,16,16,16,16,12]},
+  {id:"bijou",name:"The Bijou",seats:148,rows:[10,12,12,14,14,14,14,14,14,14,16]},
+  {id:"annex",name:"The Annex",seats:66,rows:[10,10,12,12,11,11]}
+];
+
+/* tonight's shows: sold + advance are ticket counts, avg is the blended ticket price */
+const SHOWS=[
+  {id:"R1",screen:"rialto",time:"4:30",film:"Salt on the Orchard Road",rating:"PG-13",sold:96, held:4,avg:11.00,advance:52},
+  {id:"R2",screen:"rialto",time:"7:00",film:"Vespers",rating:"R",sold:212,held:0,avg:14.50,advance:171},
+  {id:"R3",screen:"rialto",time:"9:40",film:"Vespers",rating:"R",sold:154,held:4,avg:14.50,advance:96},
+  {id:"B1",screen:"bijou", time:"5:00",film:"A Quiet Inventory",rating:"NR",sold:61, held:4,avg:11.00,advance:30},
+  {id:"B2",screen:"bijou", time:"7:20",film:"Night Swim at Halvorsen's",rating:"R",sold:122,held:4,avg:14.50,advance:84},
+  {id:"B3",screen:"bijou", time:"9:50",film:"Night Swim at Halvorsen's",rating:"R",sold:74, held:4,avg:14.50,advance:41},
+  {id:"A1",screen:"annex", time:"5:15",film:"The Tin Parade",rating:"G",sold:28, held:2,avg:11.00,advance:12},
+  {id:"A2",screen:"annex", time:"7:30",film:"The Lantern Reel",rating:"NR",sold:66, held:0,avg:10.00,advance:66,member:true},
+  {id:"A3",screen:"annex", time:"9:45",film:"A Quiet Inventory",rating:"NR",sold:32, held:2,avg:14.50,advance:15}
+];
+const TYPICAL_TUESDAY=6540;
+/* nights leading into tonight; tonight's figure is derived from SHOWS below */
+const NIGHTS=[
+  {d:"Wed",n:8, g:5210},
+  {d:"Thu",n:9, g:5840},
+  {d:"Fri",n:10,g:9310,note:"Night Swim wk 4 open"},
+  {d:"Sat",n:11,g:10480},
+  {d:"Sun",n:12,g:7150},
+  {d:"Mon",n:13,g:0,dark:true},
+  {d:"Tue",n:14,g:null,tonight:true}
+];
+
+const WEEK=[
+  {d:"Mon",n:13,dark:true},{d:"Tue",n:14},{d:"Wed",n:15},{d:"Thu",n:16},
+  {d:"Fri",n:17},{d:"Sat",n:18},{d:"Sun",n:19}
+];
+/* runs: from/to are day indexes, 0 = dark Monday */
+const RUNS=[
+  {screen:"The Rialto",seats:212,lanes:[
+    [{film:"Vespers",from:1,to:3,tag:"held over, week 3",cls:"holdover"},
+     {film:"The Cartographer's Daughter",from:4,to:6,tag:"opens Friday",cls:"opens"}],
+    [{film:"Salt on the Orchard Road",from:1,to:3,tag:"matinees, last Rialto days",cls:"finalwk"}]
+  ]},
+  {screen:"The Bijou",seats:148,lanes:[
+    [{film:"Night Swim at Halvorsen's",from:1,to:6,tag:"final week",cls:"finalwk"}],
+    [{film:"A Quiet Inventory",from:1,to:4,tag:"matinees, held over",cls:"holdover"}]
+  ]},
+  {screen:"The Annex",seats:66,lanes:[
+    [{film:"The Tin Parade",from:1,to:6,tag:"restoration, week 1",cls:"opens"}],
+    [{film:"The Lantern Reel",from:1,to:1,tag:"member screening",cls:"member"},
+     {film:"Salt on the Orchard Road",from:4,to:6,tag:"moves houses Friday",cls:"holdover"}],
+    [{film:"A Quiet Inventory",from:1,to:3,tag:"late shows",cls:"holdover"}]
+  ]}
+];
+
+const TERMS=[
+  {film:"Vespers",dist:"Corvid Releasing",week:3,rental:54,wkGross:18420,note:"Firm terms, no floor relief until week 5"},
+  {film:"Night Swim at Halvorsen's",dist:"Foglight Pictures",week:5,rental:35,wkGross:9840,note:"Sliding scale, drops to 30 next week if held"},
+  {film:"Salt on the Orchard Road",dist:"Berrow & Sons",week:4,rental:40,wkGross:6210,note:"Move-over to the Annex approved by booker"},
+  {film:"A Quiet Inventory",dist:"Open Reel Docs",week:2,rental:45,wkGross:4370,note:"Director Q and A waived the appearance fee"},
+  {film:"The Tin Parade",dist:"Tin Roof Repertory",week:1,rental:30,wkGross:2050,note:"Flat floor $250 against 30, archive print"},
+  {film:"The Cartographer's Daughter",dist:"Corvid Releasing",week:0,rental:58,wkGross:0,note:"Opens Friday, two-week minimum commitment"}
+];
+
+const NOTES=[
+  {date:"Jul 12",screen:"The Rialto",sys:"Projection",cls:"proj",note:"Lamp house on R-1 reading 87% output. Replacement bulb lands Thursday, swap before the Friday opening."},
+  {date:"Jul 11",screen:"The Bijou",sys:"HVAC",cls:"hvac",note:"Condenser short-cycles on afternoons above 90 F. Service visit booked Thursday 10 AM, ahead of the matinee."},
+  {date:"Jul 10",screen:"The Annex",sys:"Projection",cls:"proj",note:"16mm changeover rehearsed for The Tin Parade, reels 3 and 4. Splice on reel 4 reinforced and bench-tested."},
+  {date:"Jul 09",screen:"The Rialto",sys:"HVAC",cls:"hvac",note:"Balcony return filter swapped. Airflow back in spec at 410 CFM, hold released on seats N1 and N2."},
+  {date:"Jul 07",screen:"The Bijou",sys:"Projection",cls:"proj",note:"Masking motor sticking on scope ratio. Manual assist at changeover until the drive belt arrives."},
+  {date:"Jul 05",screen:"The Annex",sys:"HVAC",cls:"hvac",note:"Thermostat recalibrated after the member complaint on the 3rd. Holding 71 F at full house in the evening test."}
+];
+
+const CATS=[
+  {name:"Popcorn",percap:2.10,target:2.00,margin:86},
+  {name:"Fountain and cold drinks",percap:1.45,target:1.50,margin:84},
+  {name:"Candy",percap:0.62,target:0.75,margin:62},
+  {name:"Bar",percap:0.70,target:1.00,margin:71}
+];
+const PERCAP_TARGET=5.25;
+const ITEMS=[
+  {item:"Popcorn, small",cat:"Popcorn",price:6.50,cost:0.74,onhand:26,par:12},
+  {item:"Popcorn, large",cat:"Popcorn",price:9.00,cost:1.12,onhand:26,par:12},
+  {item:"Real butter topping",cat:"Popcorn",price:1.00,cost:0.22,onhand:9,par:4},
+  {item:"Fountain soda, 20 oz",cat:"Drinks",price:5.00,cost:0.61,onhand:31,par:10},
+  {item:"Cold brew, canned",cat:"Drinks",price:5.50,cost:1.35,onhand:18,par:12},
+  {item:"Sparkling water",cat:"Drinks",price:4.00,cost:1.10,onhand:7,par:10},
+  {item:"Dark chocolate almonds",cat:"Candy",price:5.50,cost:2.20,onhand:14,par:8},
+  {item:"Sour cherry drops",cat:"Candy",price:4.50,cost:1.60,onhand:5,par:8},
+  {item:"Licorice wheels",cat:"Candy",price:4.50,cost:1.75,onhand:11,par:8},
+  {item:"Local pilsner, draft",cat:"Bar",price:8.00,cost:2.30,onhand:22,par:10},
+  {item:"House red, glass",cat:"Bar",price:9.00,cost:2.70,onhand:4,par:6},
+  {item:"Rye old fashioned",cat:"Bar",price:12.00,cost:3.40,onhand:15,par:6},
+  {item:"Cider, bottled",cat:"Bar",price:7.50,cost:2.60,onhand:12,par:6},
+  {item:"Espresso, double",cat:"Drinks",price:4.50,cost:0.65,onhand:30,par:10}
+];
+
+const TIERS=[
+  {tier:"Usher",dues:60,count:412,blurb:"2 passes a year, no fees"},
+  {tier:"Projectionist",dues:150,count:186,blurb:"monthly guest pass, previews"},
+  {tier:"Marquee Circle",dues:400,count:43,blurb:"name on the lobby board"}
+];
+const RENEWALS=[
+  {name:"H. Okafor",tier:"Marquee Circle",since:2019,due:"Jul 03",dues:400,status:"paid"},
+  {name:"D. Reyes-Boone",tier:"Projectionist",since:2022,due:"Jul 05",dues:150,status:"paid"},
+  {name:"M. Castellano",tier:"Usher",since:2024,due:"Jul 08",dues:60,status:"paid"},
+  {name:"P. Whitfield",tier:"Usher",since:2021,due:"Jul 11",dues:60,status:"lapsed"},
+  {name:"S. Aoyama",tier:"Projectionist",since:2020,due:"Jul 14",dues:150,status:"due"},
+  {name:"R. Lindqvist",tier:"Usher",since:2023,due:"Jul 17",dues:60,status:"due"},
+  {name:"T. Brassard",tier:"Marquee Circle",since:2018,due:"Jul 21",dues:400,status:"due"},
+  {name:"A. Mwangi",tier:"Projectionist",since:2025,due:"Jul 24",dues:150,status:"due"},
+  {name:"E. Feld",tier:"Usher",since:2022,due:"Jul 28",dues:60,status:"due"},
+  {name:"V. Nakamura",tier:"Usher",since:2024,due:"Jul 29",dues:60,status:"due"},
+  {name:"O. Bergstrom",tier:"Projectionist",since:2021,due:"Jul 31",dues:150,status:"due"}
+];
+const RSVPS=[
+  {name:"H. Okafor",tier:"Marquee Circle",party:4,note:"front-center block, standing request"},
+  {name:"T. Brassard",tier:"Marquee Circle",party:2,note:""},
+  {name:"S. Aoyama",tier:"Projectionist",party:2,note:"asked about the short before the feature"},
+  {name:"D. Reyes-Boone",tier:"Projectionist",party:3,note:""},
+  {name:"J. Halloran",tier:"Usher",party:2,note:"first member screening"},
+  {name:"N. Petrov",tier:"Projectionist",party:4,note:"bar tab to the Circle account"},
+  {name:"L. Odum",tier:"Usher",party:2,note:""},
+  {name:"C. Marchetti",tier:"Marquee Circle",party:3,note:"aisle seat, row C or closer"},
+  {name:"F. Ibarra",tier:"Usher",party:2,note:""},
+  {name:"K. Sandoval",tier:"Projectionist",party:2,note:""},
+  {name:"B. Ellery",tier:"Usher",party:4,note:"party of 4, two are guests"},
+  {name:"G. Whitcomb",tier:"Usher",party:2,note:""}
+];
+const RSVP_TOTAL_PARTIES=25, RSVP_WAITLIST=9;
+
+/* ================= helpers ================= */
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const usd=n=>"$"+Math.round(n).toLocaleString("en-US");
+const usd2=n=>"$"+n.toFixed(2);
+const screenOf=id=>SCREENS.find(s=>s.id===id);
+const SVGNS="http://www.w3.org/2000/svg";
+let toastTimer=null;
+function toast(msg){
+  const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),3400);
+}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function seedOf(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+
+/* derived totals, everything on screen comes from these */
+const totAdm=SHOWS.reduce((a,s)=>a+s.sold,0);
+const totCap=SHOWS.reduce((a,s)=>a+screenOf(s.screen).seats,0);
+const totGross=SHOWS.reduce((a,s)=>a+s.sold*s.avg,0);
+const totAdv=SHOWS.reduce((a,s)=>a+s.advance,0);
+const totWalk=totAdm-totAdv;
+const percap=CATS.reduce((a,c)=>a+c.percap,0);
+
+/* ================= tabs ================= */
+$$(".tab").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    $$(".tab").forEach(b=>b.classList.toggle("on",b===btn));
+    $$(".view").forEach(v=>v.classList.toggle("on",v.id===btn.dataset.v));
+  });
+});
+
+/* ================= view 1: letterboard ================= */
+function renderBoard(){
+  const host=$("#boardRows");host.innerHTML="";
+  SCREENS.forEach(scr=>{
+    const shows=SHOWS.filter(s=>s.screen===scr.id);
+    const soldTonight=shows.reduce((a,s)=>a+s.sold,0);
+    const capTonight=scr.seats*shows.length;
+    const row=document.createElement("div");row.className="board-row";
+    const tiles=shows.map(s=>{
+      const pct=Math.round(s.sold/scr.seats*100);
+      const full=s.sold>=scr.seats;
+      const hot=!full&&pct>=80;
+      return `<div class="tile${full?" soldout":""}${hot?" hot":""}">
+        ${full?'<span class="stamp">Sold out</span>':""}
+        <span class="t-time mono">${s.time} PM${s.member?" &middot; members":""}</span>
+        <span class="t-film">${s.film}</span>
+        <div class="t-meta">
+          <span class="rate">${s.rating}</span>
+          <div class="t-fill"><i style="width:${pct}%"></i></div>
+          <span class="t-num">${s.sold}/${scr.seats}</span>
+        </div>
+      </div>`;
+    }).join("");
+    row.innerHTML=`<div class="plate">
+        <div><div class="pn">${scr.name}</div><div class="ps">${scr.seats} seats</div></div>
+        <div class="po mono">${Math.round(soldTonight/capTonight*100)}% tonight</div>
+      </div>
+      <div class="slots">${tiles}</div>`;
+    host.appendChild(row);
+  });
+  const sellouts=SHOWS.filter(s=>s.sold>=screenOf(s.screen).seats).length;
+  $("#boardNote").textContent=`${SHOWS.length} shows, ${sellouts} sellouts, ${totAdm} admissions`;
+}
+
+function renderGross(){
+  $("#grossBig").innerHTML=usd(totGross)+" <small>gross tonight</small>";
+  const lift=Math.round((totGross/TYPICAL_TUESDAY-1)*100);
+  $("#grossNote").innerHTML=`Typical Tuesday runs ${usd(TYPICAL_TUESDAY)}. Tonight is <b>+${lift}%</b>, carried by the Vespers 7:00 sellout and the member house.`;
+  const svg=$("#tueSvg");svg.innerHTML="";
+  const rows=[["Tonight",totGross,"#D9A441"],["Typical Tue",TYPICAL_TUESDAY,"#A08F7D"]];
+  const max=Math.max(...rows.map(r=>r[1]));
+  rows.forEach((r,i)=>{
+    const y=14+i*40,w=(r[1]/max)*250;
+    svg.insertAdjacentHTML("beforeend",
+      `<text x="0" y="${y+13}" fill="#A08F7D" font-size="10" letter-spacing="1">${r[0].toUpperCase()}</text>
+       <rect x="88" y="${y}" width="${w}" height="18" rx="2" fill="${r[2]}"></rect>
+       <text x="${92+w}" y="${y+13}" fill="#F2E8D5" font-size="12">${usd(r[1])}</text>`);
+  });
+}
+
+function renderSplit(){
+  $("#splitNote").textContent=`${totAdm} tickets total`;
+  const svg=$("#splitSvg");svg.innerHTML="";
+  const w=364,advW=totAdv/totAdm*w;
+  svg.insertAdjacentHTML("beforeend",
+    `<rect x="8" y="14" width="${advW}" height="24" rx="2" fill="#D9A441"></rect>
+     <rect x="${8+advW+2}" y="14" width="${w-advW-2}" height="24" rx="2" fill="#7D9B76"></rect>
+     <text x="12" y="52" fill="#A08F7D" font-size="10">0</text>
+     <text x="${8+advW}" y="52" fill="#F2E8D5" font-size="10" text-anchor="middle">${Math.round(totAdv/totAdm*100)}%</text>
+     <text x="${8+w}" y="52" fill="#A08F7D" font-size="10" text-anchor="end">${totAdm}</text>`);
+  $("#splitLegend").innerHTML=
+    `<span><i style="background:var(--gold)"></i>Advance ${totAdv}</span>
+     <span><i style="background:var(--sage)"></i>Walk-up ${totWalk}</span>`;
+}
+
+function renderOccupancy(){
+  const host=$("#occBody");host.innerHTML="";
+  SCREENS.forEach(scr=>{
+    const shows=SHOWS.filter(s=>s.screen===scr.id);
+    const sold=shows.reduce((a,s)=>a+s.sold,0);
+    const cap=scr.seats*shows.length;
+    const nBlocks=Math.ceil(cap/10);
+    const fillBlocks=sold/cap*nBlocks;
+    let blocks="";
+    for(let i=0;i<nBlocks;i++){
+      const cls=i+1<=Math.floor(fillBlocks)?"f":(i<fillBlocks?"h":"");
+      blocks+=`<i class="${cls}"></i>`;
+    }
+    host.insertAdjacentHTML("beforeend",
+      `<div class="occ-screen">
+        <div class="occ-lab"><span>${scr.name}</span><span class="mono">${sold} of ${cap} seats, ${Math.round(sold/cap*100)}%</span></div>
+        <div class="blocks">${blocks}</div>
+      </div>`);
+  });
+}
+
+function renderWeekBehind(){
+  const svg=$("#weekSvg");svg.innerHTML="";
+  const nights=NIGHTS.map(x=>({...x,g:x.tonight?totGross:x.g}));
+  const max=Math.max(...nights.map(x=>x.g));
+  const bw=64,gapx=40,x0=34,base=126,hMax=96;
+  nights.forEach((nt,i)=>{
+    const x=x0+i*(bw+gapx);
+    if(nt.dark){
+      svg.insertAdjacentHTML("beforeend",
+        `<rect x="${x}" y="${base-22}" width="${bw}" height="22" rx="2" fill="none" stroke="#9E3030" stroke-dasharray="4 3" stroke-width="1"></rect>
+         <text x="${x+bw/2}" y="${base-8}" fill="#9E3030" font-size="9" letter-spacing="1.5" text-anchor="middle">DARK</text>`);
+    }else{
+      const h=Math.max(4,nt.g/max*hMax);
+      const fill=nt.tonight?"#D9A441":"#A08F7D";
+      svg.insertAdjacentHTML("beforeend",
+        `<rect x="${x}" y="${base-h}" width="${bw}" height="${h}" rx="2" fill="${fill}" ${nt.tonight?"":'opacity=".55"'}></rect>
+         <text x="${x+bw/2}" y="${base-h-7}" fill="${nt.tonight?"#F2E8D5":"#A08F7D"}" font-size="10.5" text-anchor="middle">${usd(nt.g)}</text>`);
+    }
+    svg.insertAdjacentHTML("beforeend",
+      `<text x="${x+bw/2}" y="${base+18}" fill="${nt.tonight?"#D9A441":"#A08F7D"}" font-size="10" text-anchor="middle">${nt.d} ${nt.n}${nt.tonight?" &#183; tonight":""}</text>`);
+  });
+  svg.insertAdjacentHTML("beforeend",`<line x1="${x0-8}" y1="${base}" x2="${x0+7*(bw+gapx)-gapx+8}" y2="${base}" stroke="#382E29" stroke-width="1"></line>`);
+  const played=nights.filter(x=>!x.dark);
+  const wk=played.reduce((a,x)=>a+x.g,0);
+  const best=played.reduce((a,x)=>x.g>a.g?x:a);
+  $("#weekFoot").innerHTML=`Seven-night take <b>${usd(wk)}</b> across six played nights. Best night <b>${best.d} ${best.n}, ${usd(best.g)}</b>. Tonight is already the strongest Tuesday since the spring series.`;
+}
+
+/* post grosses */
+let posted=false;
+$("#postBtn").addEventListener("click",()=>{
+  if(posted){toast("Grosses already posted for Jul 14. Edits go through the night report.");return;}
+  posted=true;
+  toast(`Tonight posted: ${usd(totGross)} across ${SHOWS.length} shows, ${totAdm} admissions.`);
+});
+
+/* ================= view 2: calendar + terms ================= */
+function renderCalendar(){
+  $("#calDays").innerHTML=WEEK.map(d=>
+    `<span class="${d.dark?"dark":""}"><b>${d.d} ${d.n}</b>${d.dark?"dark":"Jul"}</span>`).join("");
+  const host=$("#calBody");host.innerHTML="";
+  RUNS.forEach(r=>{
+    const lanes=r.lanes.map(lane=>{
+      const runs=lane.map(run=>
+        `<div class="run ${run.cls}" style="grid-column:${run.from+1}/${run.to+2}">
+          <div class="rf">${run.film}</div><div class="rt">${run.tag}</div>
+        </div>`).join("");
+      return `<div class="lane"><i class="darkcell" aria-hidden="true"></i>${runs}</div>`;
+    }).join("");
+    host.insertAdjacentHTML("beforeend",
+      `<div class="cal">
+        <div class="scr-lab"><div class="pn">${r.screen}</div><div class="ps">${r.seats} seats</div></div>
+        <div class="lanes">${lanes}</div>
+      </div>`);
+  });
+}
+
+let termSort={key:"rental",dir:-1};
+function renderTerms(){
+  const tb=$("#termsTable tbody");
+  const rows=[...TERMS].sort((a,b)=>{
+    const va=a[termSort.key],vb=b[termSort.key];
+    return (typeof va==="string"?va.localeCompare(vb):va-vb)*termSort.dir;
+  });
+  tb.innerHTML=rows.map(t=>
+    `<tr>
+      <td style="font-weight:600">${t.film}</td>
+      <td style="color:var(--muted)">${t.dist}</td>
+      <td class="num">${t.week===0?"opens Fri":"wk "+t.week}</td>
+      <td class="num"><span class="pct-cell"><span class="pct-bar"><i style="width:${t.rental}%"></i></span>${t.rental}%</span></td>
+      <td class="num">${t.wkGross===0?"not yet open":usd(t.wkGross)}</td>
+      <td style="color:var(--muted);font-size:12px">${t.note}</td>
+    </tr>`).join("");
+  $$("#termsTable th.sortable").forEach(th=>{
+    th.querySelector(".arr").textContent=th.dataset.key===termSort.key?(termSort.dir===1?"▲":"▼"):"";
+  });
+}
+$$("#termsTable th.sortable").forEach(th=>{
+  th.addEventListener("click",()=>{
+    if(termSort.key===th.dataset.key)termSort.dir*=-1;
+    else termSort={key:th.dataset.key,dir:th.dataset.key==="film"||th.dataset.key==="dist"?1:-1};
+    renderTerms();
+  });
+});
+
+/* ================= view 3: seat maps ================= */
+let selShow="B2";
+function seatStates(show){
+  const scr=screenOf(show.screen);
+  const seats=[];
+  scr.rows.forEach((n,ri)=>{for(let ci=0;ci<n;ci++)seats.push({row:ri,col:ci,n,state:"open"});});
+  /* house holds sit at the back-row ends */
+  let held=show.held;
+  for(let i=seats.length-1;i>=0&&held>0;i--){if(seats[i].row===scr.rows.length-1){seats[i].state="held";held--;}}
+  /* sold seats cluster around the good rows, seeded so each show is stable */
+  const r=mulberry(seedOf(show.id+show.film));
+  const open=seats.filter(s=>s.state==="open");
+  const nRows=scr.rows.length;
+  open.map(s=>({s,score:Math.abs(s.row-nRows*0.58)*1.5+Math.abs(s.col-(s.n-1)/2)*0.4+r()*3.2}))
+      .sort((a,b)=>a.score-b.score)
+      .slice(0,show.sold)
+      .forEach(o=>o.s.state="sold");
+  return {scr,seats};
+}
+function renderChips(){
+  const host=$("#showChips");host.innerHTML="";
+  SHOWS.forEach(s=>{
+    const scr=screenOf(s.screen);
+    const full=s.sold>=scr.seats;
+    const b=document.createElement("button");
+    b.className="chip"+(selShow===s.id?" sel":"")+(full?" full":"");
+    b.setAttribute("aria-pressed",selShow===s.id?"true":"false");
+    b.innerHTML=`<b>${s.time} &middot; ${scr.name.replace("The ","")}</b>${s.film}${full?" &middot; full":""}`;
+    b.addEventListener("click",()=>{selShow=s.id;renderChips();renderSeatMap();});
+    host.appendChild(b);
+  });
+}
+function renderSeatMap(){
+  const show=SHOWS.find(s=>s.id===selShow);
+  const {scr,seats}=seatStates(show);
+  const sp=15,gap=20,r=4.6;
+  const maxRow=Math.max(...scr.rows);
+  const W=40+maxRow*sp+gap, H=54+scr.rows.length*sp+16;
+  const svg=$("#seatSvg");
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  svg.innerHTML=`<rect x="${W*0.16}" y="10" width="${W*0.68}" height="4" rx="2" fill="#382E29"></rect>
+    <text x="${W/2}" y="30" fill="#A08F7D" font-size="8.5" letter-spacing="2" text-anchor="middle">SCREEN</text>`;
+  const letters="ABCDEFGHJKLMNP";
+  seats.forEach(s=>{
+    const rowW=s.n*sp+gap;
+    const x0=(W-rowW)/2;
+    const half=Math.ceil(s.n/2);
+    const x=x0+s.col*sp+(s.col>=half?gap:0)+sp/2;
+    const y=48+s.row*sp;
+    const seatName=letters[s.row]+(s.col+1);
+    const fill=s.state==="sold"?"#D9A441":s.state==="held"?"#9E3030":"none";
+    const stroke=s.state==="open"?"#A08F7D":"none";
+    svg.insertAdjacentHTML("beforeend",
+      `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" ${stroke!=="none"?`stroke="${stroke}" stroke-width="1.1"`:""} data-seat="${seatName}" data-state="${s.state}" style="cursor:pointer"><title>${seatName}: ${s.state==="held"?"house hold":s.state}</title></circle>`);
+  });
+  scr.rows.forEach((n,ri)=>{
+    svg.insertAdjacentHTML("beforeend",
+      `<text x="8" y="${48+ri*sp+3}" fill="#A08F7D" font-size="7.5">${letters[ri]}</text>`);
+  });
+  const open=scr.seats-show.sold-show.held;
+  $("#seatStatus").innerHTML=`<b>${show.film}, ${show.time} PM, ${scr.name}.</b> ${show.sold} sold, ${show.held} house holds, ${open} open. Hover a seat for its state.`;
+  svg.addEventListener("mouseover",e=>{
+    const c=e.target.closest("circle[data-seat]");
+    if(!c)return;
+    const st=c.dataset.state==="held"?"house hold":c.dataset.state;
+    $("#seatStatus").innerHTML=`<b>Seat ${c.dataset.seat}</b>: ${st}. ${show.film}, ${show.time} PM, ${scr.name}.`;
+  });
+}
+function renderNotes(){
+  $("#notesLedger").innerHTML=NOTES.map(n=>
+    `<li><span class="ld">${n.date}</span>
+      <div><div class="lh"><span class="lscr">${n.screen}</span><span class="lsys ${n.cls}">${n.sys}</span></div>
+      <div class="ln">${n.note}</div></div></li>`).join("");
+}
+
+/* ================= view 4: concessions ================= */
+function renderConcessions(){
+  $("#percapBig").innerHTML=usd2(percap)+" <small>per admission</small>";
+  const gapv=PERCAP_TARGET-percap;
+  $("#percapSub").innerHTML=`Stand and bar took <b>${usd(percap*totAdm)}</b> on <b>${totAdm}</b> admissions. Target is ${usd2(PERCAP_TARGET)}, gap of ${usd2(gapv)} sits almost entirely in bar and candy.`;
+  const svg=$("#conSvg");svg.innerHTML="";
+  const max=2.5,x0=118,bw=250;
+  CATS.forEach((c,i)=>{
+    const y=18+i*48;
+    const w=c.percap/max*bw, tx=x0+c.target/max*bw;
+    const under=c.percap<c.target;
+    svg.insertAdjacentHTML("beforeend",
+      `<text x="0" y="${y+13}" fill="#F2E8D5" font-size="11">${c.name.length>18?c.name.slice(0,16)+"...":c.name}</text>
+       <rect x="${x0}" y="${y}" width="${bw}" height="18" rx="2" fill="rgba(56,46,41,.6)"></rect>
+       <rect x="${x0}" y="${y}" width="${w}" height="18" rx="2" fill="${under?"#A08F7D":"#D9A441"}"></rect>
+       <line x1="${tx}" y1="${y-4}" x2="${tx}" y2="${y+22}" stroke="#9E3030" stroke-width="2"></line>
+       <text x="${x0+bw+8}" y="${y+13}" fill="${under?"#A08F7D":"#7D9B76"}" font-size="11">${usd2(c.percap)}</text>
+       <text x="${x0}" y="${y+32}" fill="#A08F7D" font-size="9">target ${usd2(c.target)} &#183; margin ${c.margin}%</text>`);
+  });
+  svg.insertAdjacentHTML("beforeend",
+    `<text x="${x0}" y="${18+4*48+6}" fill="#A08F7D" font-size="9">red tick marks the category target, scale to $2.50 per cap</text>`);
+}
+function renderItems(){
+  $("#itemTable tbody").innerHTML=ITEMS.map(it=>{
+    const margin=Math.round((it.price-it.cost)/it.price*100);
+    const low=it.onhand<it.par;
+    return `<tr>
+      <td style="font-weight:${low?600:400}">${it.item}</td>
+      <td style="color:var(--muted)">${it.cat}</td>
+      <td class="num">${usd2(it.price)}</td>
+      <td class="num" style="color:var(--muted)">${usd2(it.cost)}</td>
+      <td class="num" style="color:${margin>=80?"var(--sage)":margin>=68?"var(--text)":"var(--muted)"}">${margin}%</td>
+      <td class="num">${it.onhand} / ${it.par}</td>
+      <td>${low?'<span class="low-flag">Low, reorder</span>':'<span class="ok-flag">In stock</span>'}</td>
+    </tr>`;
+  }).join("");
+}
+
+/* ================= view 5: membership ================= */
+function renderTiers(){
+  const maxCount=Math.max(...TIERS.map(t=>t.count));
+  const totalMembers=TIERS.reduce((a,t)=>a+t.count,0);
+  const dues=TIERS.reduce((a,t)=>a+t.count*t.dues,0);
+  $("#tierBody").innerHTML=TIERS.map(t=>
+    `<div class="tier-row">
+      <div><div class="tn">${t.tier}</div><div class="td">${usd(t.dues)}/yr &middot; ${t.blurb}</div></div>
+      <div class="tier-strip"><i style="width:${Math.round(t.count/maxCount*100)}%"></i></div>
+      <div class="tc">${t.count}<small>members</small></div>
+    </div>`).join("")+
+    `<div class="mem-total"><span>All tiers</span><span><b>${totalMembers}</b> members &middot; <b>${usd(dues)}</b> annual dues</span></div>`;
+}
+function renderRenewals(){
+  $("#renewTable tbody").innerHTML=RENEWALS.map(r=>
+    `<tr>
+      <td style="font-weight:600">${r.name}</td>
+      <td style="color:var(--muted)">${r.tier}</td>
+      <td class="num">${r.since}</td>
+      <td class="num">${r.due}</td>
+      <td class="num">${usd(r.dues)}</td>
+      <td><span class="st ${r.status}">${r.status}</span></td>
+    </tr>`).join("");
+}
+function renderRsvps(){
+  const shown=RSVPS.reduce((a,r)=>a+r.party,0);
+  let claimed=0;
+  $("#rsvpTable tbody").innerHTML=RSVPS.map(r=>{
+    claimed+=r.party;
+    return `<tr>
+      <td style="font-weight:600">${r.name}</td>
+      <td style="color:var(--muted)">${r.tier}</td>
+      <td class="num">${r.party}</td>
+      <td class="num" style="color:var(--muted)">${claimed}</td>
+      <td style="color:var(--muted);font-size:12px">${r.note}</td>
+    </tr>`;
+  }).join("");
+  const memberShow=SHOWS.find(s=>s.member);
+  const cap=screenOf(memberShow.screen).seats;
+  $("#rsvpFoot").innerHTML=`Showing the ${RSVPS.length} largest of ${RSVP_TOTAL_PARTIES} parties, ${shown} of <b>${memberShow.sold} seats claimed</b> of ${cap}. Waitlist holds ${RSVP_WAITLIST} names, release unclaimed seats at 7:15.`;
+}
+
+/* ================= boot ================= */
+renderBoard();renderGross();renderSplit();renderOccupancy();renderWeekBehind();
+renderCalendar();renderTerms();
+renderChips();renderSeatMap();renderNotes();
+renderConcessions();renderItems();
+renderTiers();renderRenewals();renderRsvps();
+</script>
+</body>
+</html>
